@@ -1,144 +1,125 @@
-# GTA5 线上小助手 · DOG 二次开发版
+# GTA5 Online Helper · DOG Free Edition
 
-基于原作者 **CrazyZhang** 的《GTA5 线上小助手》（MIT 许可）二次开发，作者：**DOG**。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-> **本仓库 = 发布页 + 源码分支**：Releases 放成品，源码按组件分别开源（见下方「源码」章节）。
+A free, non-commercial community build based on **CrazyZhang's GTA5OnlineTools** (MIT),
+maintained by **DOG**.
 
-> **想开 BattlEye 畅玩线上？** 用我们的另一款产品：[开BE玩线上](https://k9.dogbot.top/) · 一份会员通用，不按版本分开收费。
+> **This repository = release page + source branches.**  
+> Download the ready-to-run exe from Releases. Source code is split by component below.
 
-> **二次开发改动**：[点这里看完整清单](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md) —— 相对上游 YimMenuV2 做了哪些汉化、优化和新增功能，逐条可核对。
+## What it is
 
-- 完全离线运行，只保留向本仓库 GitHub 接口查询新版本
-- 内置简体中文 YimMenuV2 增强版菜单：大量增强功能、27 类脚本事件防护、中文化（2292 条翻译）
-- 内置 FSL V6 hotfix 1（官方最新版），一键离线安装
-- 只做必要的版本跟进：游戏更新适配 / 可用性修复，不再新增功能
-- 教程式界面与《关于 / 使用说明》弹窗
-- 免安装单文件 exe，已内置 .NET 运行时，换电脑直接跑
+- Offline-first Windows helper. No third-party servers; only the GitHub Releases API is used for update checks.
+- Built-in Simplified Chinese YimMenuV2 Enhanced menu, with localization and stability/feature work.
+- Built-in FSL V6 hotfix 1, installed offline with one click.
+- Single-file, self-contained exe. No .NET runtime installation required.
+- Tutorial-style UI, About dialog, environment self-check and support bundle.
 
-## 二次开发了什么
+## What we changed
 
-原版小助手只是“壳 + 注入器”，菜单是上游英文原版。我们做的是**菜单本体**的二次开发：
+The upstream helper is a shell + injector with an English menu. Our work is mainly on the menu itself:
 
-- **全量中文化**：2292 条翻译，菜单、通知、提示、防护日志全覆盖，自带中文字体
-- **脚本事件防护**：27 类恶意脚本事件拦截（崩溃攻击、声音轰炸、强制传送、室内踢出等），带中文通知与防护日志
-- **呼出与稳定性**：默认 `F7` 呼出（`Ctrl+\` 备用）、菜单光标钳制修复、注入成功动效、每 10 秒存活日志
-- **载具**：战斗包、反制、尾焰、滑翔 / 垂直助推、生成落点防重叠
-- **玩家 / 世界**：通缉管理、复制外观 / 载具、组织工具、世界与交通管理
-- **娱乐整活**：火焰翅膀、扫帚飞行、头顶标签、UFO、气球车、乐高载具
-- **赌场**：转盘奖品、老虎机结果、赌桌相关
-- **任务 / 回收**：抢劫与每日活动相关工具
-- **游戏适配**：`socialclub.dll` 2.4.0.296 起签名变化导致的 `Failed to find some patterns for Social Club` 已修（通配签名 + 可选扫描）
+- Full Simplified Chinese localization for the menu, notifications, tooltips and protection logs.
+- Script-event protection for common crash/kick/annoyance events, with Chinese notifications.
+- F7 as the default menu key (fallback `Ctrl+\`), cursor-clamp fix, injection animation and periodic liveness logging.
+- Vehicle, player/world, casino, heist/recovery and stability improvements.
+- Compatibility fixes for newer `socialclub.dll` signature changes (wildcard signatures + optional scans).
 
-**以上每一条都能核对**：完整清单和对应提交见 [CHANGES-VS-UPSTREAM.md](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md)（`open-source` 分支），上游原版是 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)。
+See [`CHANGES-VS-UPSTREAM.md`](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md) on the `open-source` branch for the full, commit-checkable list.
 
-## 下载
-到 **[Releases](https://github.com/dogkka/GTA5OnlineTools-DOG/releases/latest)** 页下载最新版 exe。
+## Download
 
-更新方式：下载新的 exe 覆盖旧文件即可，配置和网上存档都不会丢。
+Download the latest exe from **[Releases](https://github.com/dogkka/GTA5OnlineTools-DOG/releases/latest)**.
 
-Releases 里同时保留上一版：最新版万一有问题，可以先退回上一版用。
+To update, replace the old exe with the new one. Configuration and online saves are preserved.
 
-## 源码
+Previous releases are kept in Releases, so you can roll back if a new build causes problems.
 
-本仓库只开源**增强版**相关代码，传承版（Legacy）在其它社区有大佬维护。
+## Source
 
-| 分支 | 内容 | 许可证 | 说明 |
-|---|---|---|---|
-| [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) | **增强版菜单源码**（`NewBase.dll`） | GPL-2.0 | 基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)；中文化（2292 条）、防护/功能增强，改动清单见分支内 `CHANGES-VS-UPSTREAM.md` |
-| [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) | **纯净上游工具本体** | MIT | 来自 [sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)，**不含 DOG 改造**、不含任何菜单 DLL；适合开发者做干净起点 |
+| Branch | Content | License |
+|---|---|---|
+| [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) | Enhanced menu source (`NewBase.dll`) | GPL-2.0 |
+| [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) | Clean upstream helper source (no DOG changes, no bundled menu DLL) | MIT |
 
-说明：
+Notes:
 
-- **DOG 二次开发版工具**为确保页面干净，（二维码、离线化、FSL 安装、环境自检等）已剔除源代码，只随 Release 发包。
-- 本仓库只跟随**小助手自身的版本适配**与**上游作者的更新**，不包含其它产品线组件。
-- 第三方组件与许可证明细见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+- The DOG-modified helper source is not published separately; it is distributed as a release binary. The upstream MIT source is available in `tool-source`.
+- The Enhanced menu is based on [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2) (GPL-2.0). The corresponding source and change list are in `open-source` / `CHANGES-VS-UPSTREAM.md`.
+- Legacy menu components, FSL, fonts and community Lua scripts have separate upstream licenses. See [THIRD-PARTY.en.md](THIRD-PARTY.en.md) and [THIRD-PARTY.md](THIRD-PARTY.md) for the exact distribution and source status of each release.
 
-## 三步使用
+## Quick start
 
-1. **关闭反作弊**：Rockstar 启动器 → 设置 → 我的已安装游戏 → Grand Theft Auto V Enhanced → 取消勾选 **BattlEye**
-   （Steam：启动项加 `-nobattleye`；**Epic 平台**：用程序内 FSL 管理里的「无BE模式启动游戏」或生成的桌面快捷方式）
-2. **装 FSL**：程序 `YimMenu` 页 → `FSL管理` → 点 **一键安装FSL（自动检测）**（自动识别 Steam / Epic 与增强版；内置 FSL V6 hotfix 1，离线安装）
-3. **注入菜单**：游戏进到 **主菜单** → `YimMenu` 页 → 点 **内嵌版** → 游戏里按 `F7`（默认键，可自定义；备用 `Ctrl+\`）呼出中文菜单
+1. **Disable BattlEye**  
+   Rockstar Launcher → Settings → My installed games → Grand Theft Auto V Enhanced → uncheck **BattlEye**.  
+   Steam: add `-nobattleye` to launch options. Epic: use the "launch without BE" shortcut in FSL Management.
+2. **Install FSL**  
+   Open the helper → `YimMenu` page → `FSL Management` → **Install FSL (auto-detect)**.  
+   The built-in FSL V6 is installed offline and supports Steam / Epic and the Enhanced edition.
+3. **Inject the menu**  
+   Start the game and wait for the main menu → `YimMenu` page → **Embedded version**.  
+   Press `F7` in game to open the menu (fallback: `Ctrl+\`; the key can be changed in Settings → Hotkeys).
 
-## 更新检测
+## Update check
 
-启动 1.5 秒后自动检查一次新版本；也可以在 **选项 → 检查更新** 或 **关于 → 检查更新** 手动检查。
+The helper checks for a new version 1.5 seconds after startup. You can also check manually from **Options → Check for updates** or **About → Check for updates**.
 
-检测只访问本仓库的 GitHub 接口，不碰任何第三方服务器。发现新版本会弹出提示（含更新内容），支持一键打开发布页面、复制下载链接、跳过此版本。
+Only the GitHub API of this repository is contacted. The update prompt shows the version and download entry only; it does **not** display a changelog. Manual release notes are published separately in the community group.
 
-## 交流反馈
+## Community
 
-使用问题、反馈建议、更新通知都在群里；**主群、备用 1 群、备用 2 群均已满员，请直接加「备用 3 群」**：
+Use the QQ group for questions, feedback and release announcements.
 
-<table>
-  <tr>
-    <th align="center">主群（已满）</th>
-    <th align="center">备用 1 群（已满）</th>
-    <th align="center">备用 2 群（已满）</th>
-    <th align="center">备用 3 群（新群 · 推荐加入）</th>
-  </tr>
-  <tr>
-    <td align="center"><b>472770575</b><br /><img src="qq-group.jpg" alt="主群二维码" width="200" /></td>
-    <td align="center"><b>1121769473</b><br /><img src="qq-group-backup.jpg" alt="备用 1 群二维码" width="200" /></td>
-    <td align="center"><b>1129626000</b><br /><img src="qq-group-2.jpg" alt="备用 2 群二维码" width="200" /></td>
-    <td align="center"><b>1128353048</b><br /><img src="qq-group-3.png" alt="备用 3 群二维码" width="200" /></td>
-  </tr>
-</table>
+Main group `472770575` and backup groups 1 and 2 are full. Please join **backup group 3: `1128353048`**.
 
-（群进满速度很快；也可以直接用群号搜索加群，已满的群无需尝试。）
+You can also search the group number directly in mobile QQ: `+` → Add friend/group → search.
 
-**防诈骗提醒**：本项目完全免费、公益性质。如果你遇到收费，那就是被骗了，请务必联系卖软件给你的那个人退款；二改官方发布渠道只有本仓库的 Releases 页面。
+**Anti-resale notice:** this project is completely free. If someone charges you for it, you have been scammed — ask the seller for a refund. The only official release channel is the Releases page of this repository.
 
-## 支持维护
+## Support maintenance
 
-软件**完全免费**，不赞助也能用全部功能；群内下载和更新都不收费。
+The software is **completely free**. Donations are optional and do not unlock any feature; downloads and updates in the group are free.
 
-如果它帮到了你，欢迎通过爱发电支持服务器与后续维护：
+If it helped you, you can support server and maintenance costs via Afdian:
 
-[![爱发电](https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E6%94%AF%E6%8C%81%E7%BB%B4%E6%8A%A4-946ce6?style=flat-square)](https://afdian.com/a/k9game)
+[![Afdian](https://img.shields.io/badge/Afdian-support%20maintenance-946ce6?style=flat-square)](https://afdian.com/a/k9game)
 
-**爱发电主页：<https://afdian.com/a/k9game>**
+**Afdian: <https://afdian.com/a/k9game>**
 
-## 数据
+## Stats
 
 ![Stars](https://img.shields.io/github/stars/dogkka/GTA5OnlineTools-DOG?style=flat-square&label=Stars)
 ![Downloads](https://img.shields.io/github/downloads/dogkka/GTA5OnlineTools-DOG/total?style=flat-square&label=Downloads)
 ![Last commit](https://img.shields.io/github/last-commit/dogkka/GTA5OnlineTools-DOG?style=flat-square&label=Last%20update)
 
-**下载量趋势**（每日快照累积）
+**Downloads over time**
 
 ![Downloads over time](assets/downloads.svg)
 
-**Star 增长**
+**Star history**
 
 [![Star History Chart](https://api.star-history.com/svg?repos=dogkka/GTA5OnlineTools-DOG&type=Date)](https://star-history.com/#dogkka/GTA5OnlineTools-DOG&Date)
 
+## Acknowledgements
 
+- **CrazyZhang (CrazyZhang666)** — original GTA5OnlineTools author (MIT).
+- **sch-lda** — upstream helper maintainer.
+- **Yimura / YimMenu team** — Enhanced menu core ([YimMenuV2](https://github.com/YimMenu/YimMenuV2), GPL-2.0).
+- **Mr-X-GTA** — Legacy menu core ([YimMenu](https://github.com/Mr-X-GTA/YimMenu), GPL-2.0).
+- **legeling** — Chinese localization reference.
+- **FSL author** — FSL (`WINMM.dll`), published on UnknownCheats 616977.
+- **Aure, Alice, Blue-Flag** — early contributions.
+- **Open-source dependencies** — Dear ImGui, MinHook, nlohmann/json, LuaJIT, AsyncLogger, GameOverlay.NET, VirtualizingWrapPanel, MetroSkin, WinFormLib.
 
-## 鸣谢
+## Contributing
 
-小助手能跑起来，靠的是下面这些人这些项目，一并致谢：
+- Pull requests and issues are welcome.
+- If you are just passing by, a Star is appreciated.
 
-- **CrazyZhang（CrazyZhang666）** —— 《GTA5 线上小助手》原作者，工具本体 MIT 开源
-- **sch-lda** —— 上游工具本体维护者（[GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)）
-- **Yimura / YimMenu 团队** —— 增强版菜单内核（[YimMenuV2](https://github.com/YimMenu/YimMenuV2)，GPL-2.0）
-- **Mr-X-GTA** —— 传承版菜单内核（[YimMenu](https://github.com/Mr-X-GTA/YimMenu)，GPL-2.0；历史版本曾内置）
-- **legeling** —— 中文本地化参考（[YimMenuV2-zh-cn](https://github.com/legeling/YimMenuV2-zh-cn)）
-- **FSL 作者** —— FSL（`WINMM.dll`），发布在 [UnknownCheats 616977](https://www.unknowncheats.me/forum/grand-theft-auto-v/616977-fsl-local-gtao-saves.html)
-- **Aure、Alice、Blue-Flag** —— 早期对小助手的贡献
-- **开源依赖** —— Dear ImGui、MinHook、nlohmann/json、LuaJIT、AsyncLogger、GameOverlay.NET、VirtualizingWrapPanel、MetroSkin、WinFormLib
+## License
 
-## 许可
-
-- 小助手工具本体：**MIT License**。纯净上游源码（不含 DOG 改造）已放在
-  [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) 分支；
-  DOG 二次开发版：为确保页面干净，（二维码、离线化、FSL 安装、环境自检等）已剔除源代码，只随 Release 发包。
-- 内置的增强版菜单（`NewBase.dll`）：**GPL-2.0**，源码已开源，见
-  [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) 分支
-  （基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)，汉化/优化/新增功能见该分支 `CHANGES-VS-UPSTREAM.md`）。
-- 传承版 YimMenu DLL：历史版本曾内置（GPL-2.0，[Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu)）；**新版本起不再分发**。
-- 内置 FSL V6 hotfix 1：来自 UnknownCheats 帖子 616977（作者发布，未见公开源码）。
-
-完整的第三方组件、许可证与源码状态见 **[THIRD-PARTY.md](THIRD-PARTY.md)**；GPL-2.0 全文见 [`LICENSES/GPL-2.0.txt`](LICENSES/GPL-2.0.txt)。
-
-> 本仓库只开源**增强版菜单**，传承版（Legacy）相关代码/文件不上传。
+- Helper tool: **MIT**. Clean upstream source is in [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source); DOG-modified helper source is distributed as a release binary.
+- Enhanced menu `NewBase.dll`: **GPL-2.0**. Source is in [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source), based on [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2).
+- Legacy menu, FSL, fonts and community Lua scripts: see [THIRD-PARTY.en.md](THIRD-PARTY.en.md) and [THIRD-PARTY.md](THIRD-PARTY.md). If a GPL component is shipped in a release, the corresponding source or a written offer is provided for that release.
+- GPL-2.0 full text: [`LICENSES/GPL-2.0.txt`](LICENSES/GPL-2.0.txt).
