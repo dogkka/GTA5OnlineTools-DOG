@@ -1,35 +1,40 @@
-> **本仓库是 DOG 增强版菜单（NewBase）的开源分支**，基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)（GPL-2.0）。
->
-> - 汉化 / 优化 / 新增功能说明：见 [CHANGES-VS-UPSTREAM.md](CHANGES-VS-UPSTREAM.md)
-> - 传承版（Legacy）与商业版组件不在本仓库
-> - 许可证：GPL-2.0，见 [LICENSE](LICENSE)
+# YimMenuV2 · DOG Enhanced Menu (Source Branch)
 
-# YimMenuV2
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-Experimental menu for GTA 5: Enhanced
+This branch contains the source of the Enhanced menu (`NewBase.dll`) shipped with
+**GTA5 线上小助手 · DOG 免费版**.
 
-## How to use
+- Upstream: [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2) (GPL-2.0)
+- Baseline: `39a0f22`
+- Localization reference: [legeling/YimMenuV2-zh-cn](https://github.com/legeling/YimMenuV2-zh-cn)
+- Change list: [`CHANGES-VS-UPSTREAM.md`](CHANGES-VS-UPSTREAM.md)
+- Legacy (Mr-X-GTA/YimMenu) and commercial components are **not** in this branch.
 
-1. Download the latest version of FSL from [here](https://www.unknowncheats.me/forum/grand-theft-auto-v/616977-fsl-local-gtao-saves.html) and place WINMM.dll in your GTA V directory. Using FSL is now optional but highly recommended for account safety
-2. Download YimMenuV2 from [GitHub Releases](https://github.com/YimMenu/YimMenuV2/releases/tag/nightly)
-3. Download an injector, such as [Xenos](https://www.unknowncheats.me/forum/general-programming-and-reversing/124013-xenos-injector-v2-3-2-a.html)
-4. Open Rockstar Launcher, select Grand Theft Auto V Enhanced, go to settings, and disable BattlEye. If you are using Steam or Epic Games, you may have to pass the -nobattleye command line parameter as well
-5. Launch GTA V, then use your injector to inject YimMenuV2.dll at the main menu
+## What is different from upstream
 
-## How to open the menu?
+- Full Simplified Chinese localization (menu, notifications, tooltips, protection logs).
+- DOG feature pack: vehicle, player, world and quality-of-life features.
+- Script-event protection for common crash/kick/annoyance events, with Chinese notifications.
+- Default menu key `F7` in the DOG build; fallback `Ctrl+\`.
+- Compatibility fixes for newer `socialclub.dll` signatures.
 
-Press the `INSERT` key or `Ctrl+\` to open the menu
- 
-## Common issues
+## Build
 
-### I keep getting desynced from public sessions every five minutes
+Windows + Visual Studio 2022 (MSVC) + CMake 3.20+.
 
-We currently do not have a BattlEye bypass, and legitimate hosts will eventually remove you due to a heartbeat failure. There is currently no way to stop this other than using an actual (private) bypass
+Dependencies (Dear ImGui, MinHook, nlohmann/json, LuaJIT, AsyncLogger) are fetched by
+CMake `FetchContent`. For restricted networks, clone them into `_deps/` and pass
+`FETCHCONTENT_SOURCE_DIR_*` paths as described in the upstream build notes.
 
-### I removed FSL and all my progress disappeared!
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config RelWithDebInfo --target YimMenuV2
+```
 
-FSL reroutes account save data to disk, so any progress made with FSL will only show up if you have FSL enabled. If you don't want this, you can also use YimMenuV2 without FSL, but this is not recommended
+Output: `build/RelWithDebInfo/YimMenuV2.dll`.
 
-### I removed FSL and the game doesn't start up anymore
+## License
 
-This is a known issue; delete "Documents/GTAV Enhanced/Profiles" to fix
+GPL-2.0. See [`LICENSE`](LICENSE). This branch is a derivative of YimMenu/YimMenuV2;
+keep the upstream copyright and license notices when redistributing.
