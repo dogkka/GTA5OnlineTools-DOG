@@ -396,7 +396,7 @@ public partial class HacksView : UserControl
 
         if (!File.Exists(FileHelper.File_YimMenu_DLL_V2_Online))
         {
-            NotifierHelper.Show(NotifierType.Warning, "YimMenu V2在线版本不存在，请先到Yim管理菜单下载");
+            NotifierHelper.Show(NotifierType.Warning, "DOG 增强版在线版本不存在，请先到菜单页下载");
             return;
         }
 
@@ -520,7 +520,7 @@ public partial class HacksView : UserControl
     {
         if (FileHelper.IsOccupied(FileHelper.File_YimMenu_DLL) || FileHelper.IsOccupied(FileHelper.File_YimMenu_DLL_X))
         {
-            NotifierHelper.Show(NotifierType.Warning, "YimMenu被占用，请先卸载YimMenu菜单后再执行操作");
+            NotifierHelper.Show(NotifierType.Warning, "DOG 传承版被占用，请先卸载菜单后再执行操作");
             return;
         }
 
@@ -540,7 +540,7 @@ public partial class HacksView : UserControl
     {
         if (FileHelper.IsOccupied(FileHelper.File_YimMenu_DLL_V2))
         {
-            NotifierHelper.Show(NotifierType.Warning, "YimMenuV2被占用，请先卸载YimMenu菜单后再执行操作");
+            NotifierHelper.Show(NotifierType.Warning, "DOG 增强版被占用，请先卸载菜单后再执行操作");
             return;
         }
 
