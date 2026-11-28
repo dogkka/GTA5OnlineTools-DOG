@@ -16,9 +16,6 @@ public static class HealthCheckHelper
     private static string LegacyDllSha256 => FileHelper.EmbeddedLegacyMenuSha256;
     /// <summary>增强版菜单 NewBase.dll（2.1.44 · 注入动画 30 秒 + 崩溃现场/异常断路 + pattern 缺失兜底 + 网络包边界防护）</summary>
     private static string EnhancedDllSha256 => FileHelper.EmbeddedEnhancedMenuSha256;
-    /// <summary>传承版注入动画 DOG_InjectFx.lua（与内置文件实算一致；修复 2.1.41 起的误报"版本不一致"）</summary>
-    private const string InjectFxSha256 = "A68CF29CAB3ED090334A7C04F890CA306A616FA500A230EFEFEDFD1964CC5203";
-
     public class Item
     {
         public string Icon { get; set; } = "ℹ️";
@@ -367,25 +364,9 @@ public static class HealthCheckHelper
             problems.Add("玩法脚本未装（点「安装脚本包」或注入一次自动补齐）");
         }
 
-        // 注入动画（存在 + 版本校验）
-        var animPath = Path.Combine(scriptsDir, "DOG_InjectFx.lua");
-        var animExists = File.Exists(animPath);
-        var animFresh = animExists && HashEquals(animPath, InjectFxSha256);
-        ctx.LegacyAnimOk = animExists && animFresh;
-        if (!animExists)
-        {
-            sb.AppendLine("注入动画：未安装");
-            problems.Add("注入动画缺失（一键补齐会自动装）");
-        }
-        else if (!animFresh)
-        {
-            sb.AppendLine("注入动画：存在但非最新内置版");
-            problems.Add("注入动画非最新版（点修复重新部署）");
-        }
-        else
-        {
-            sb.AppendLine("注入动画：已就绪（版本校验一致）");
-        }
+        // 注入动画：2.1.44 起由菜单 DLL 内置，不再依赖 Lua 脚本
+        ctx.LegacyAnimOk = true;
+        sb.AppendLine("注入动画：菜单内置（无需脚本）");
 
         // 呼出键
         sb.AppendLine($"呼出键：{ReadToggleKeyDescription()}");
@@ -487,7 +468,6 @@ public static class HealthCheckHelper
             if (!ctx.LegacyDllExists) legacyBlockers.Add("菜单 DLL");
             else if (!ctx.LegacyDllFresh) legacyBlockers.Add("菜单需重新释放");
             if (!ctx.LegacyScriptsOk) legacyBlockers.Add("玩法脚本");
-            if (!ctx.LegacyAnimOk) legacyBlockers.Add("注入动画");
             if (!ctx.ScriptsDirWritable) legacyBlockers.Add("脚本目录权限");
             if (!ctx.BaseDirWritable) legacyBlockers.Add("工具目录权限");
             legacyLine = legacyBlockers.Count == 0
@@ -654,13 +634,19 @@ public static class HealthCheckHelper
                     if (legacyChanged)
                         parts.Add("传承版菜单 DLL 已重新释放");
 
-                    // 注入动画：缺失或版本不一致 → 重新部署
+                    // 旧版 Lua 注入动画：已由菜单 DLL 内置，存在则清理
                     var animPath = Path.Combine(FileHelper.Dir_AppData_YimMenu_Scripts, "DOG_InjectFx.lua");
-                    if (!File.Exists(animPath) || !HashEquals(animPath, InjectFxSha256))
+                    if (File.Exists(animPath))
                     {
-                        FileHelper.CreateDirectory(FileHelper.Dir_AppData_YimMenu_Scripts);
-                        FileHelper.ExtractResFile(FileHelper.Res_Lua_DogInjectFx, animPath);
-                        parts.Add("注入动画已重新部署");
+                        try
+                        {
+                            File.Delete(animPath);
+                            parts.Add("旧版注入动画脚本已清理");
+                        }
+                        catch
+                        {
+                            // 被占用时下次再清理，不阻断修复
+                        }
                     }
 
                     return (true, parts.Count > 0 ? string.Join("；", parts) : "传承版组件已就绪，无需修复");
