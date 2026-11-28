@@ -1,0 +1,230 @@
+<UserControl
+    x:Class="GTA5OnlineTools.Views.HomeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://crazyzhang.cn/ui/2023/xaml"
+    d:DesignHeight="620"
+    d:DesignWidth="1100"
+    DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
+    Style="{StaticResource UserControlStyle_Loaded}"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="12,10,12,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!--  免费声明：全页最高优先级  -->
+            <Border
+                Grid.Row="0"
+                Padding="16,12"
+                Background="#FFF1F0"
+                BorderBrush="#F5C2C0"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel>
+                    <TextBlock
+                        FontSize="20"
+                        FontWeight="Bold"
+                        Foreground="#C0392B"
+                        Text="DOG 免费版 · 完全免费" />
+                    <TextBlock
+                        Margin="0,5,0,0"
+                        FontSize="14"
+                        Foreground="#7A2E2A"
+                        TextWrapping="Wrap"
+                        Text="禁止售卖、倒卖、二次收费；如果你付了钱，请立即找卖家退款。" />
+                </StackPanel>
+            </Border>
+
+            <!--  版本说明  -->
+            <StackPanel Grid.Row="1" Margin="4,10,4,0">
+                <TextBlock
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Text="增强版 / 传承版 · 基础维护版" />
+                <TextBlock
+                    Margin="0,3,0,0"
+                    FontSize="12"
+                    Foreground="#6B7680"
+                    Text="只做必要的版本适配、崩溃修复与基础防护维护。" />
+                <TextBlock
+                    x:Name="TextBlock_HomeVersion"
+                    Margin="0,3,0,0"
+                    FontSize="11"
+                    Foreground="#8A939C" />
+            </StackPanel>
+
+            <!--  数据模式  -->
+            <Border
+                Grid.Row="2"
+                Margin="0,10,0,0"
+                Padding="14,12"
+                Background="#F7F8FA"
+                BorderBrush="#E1E4E8"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Text="数据模式（存档去向）" />
+                        <TextBlock
+                            x:Name="TextBlock_ModeStatus"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="11"
+                            FontWeight="Bold"
+                            Foreground="#808A93"
+                            Text="当前：检测中…" />
+                    </Grid>
+                    <TextBlock
+                        x:Name="TextBlock_ModeDesc"
+                        Margin="0,4,0,0"
+                        FontSize="11"
+                        Foreground="#6B7680"
+                        TextWrapping="Wrap" />
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+
+                        <Border
+                            x:Name="Card_ModeLocal"
+                            Grid.Column="0"
+                            Padding="12,10"
+                            Background="White"
+                            BorderBrush="#D5DAE0"
+                            BorderThickness="1.5"
+                            CornerRadius="8"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="Card_ModeLocal_MouseLeftButtonUp">
+                            <StackPanel>
+                                <TextBlock
+                                    FontSize="14"
+                                    FontWeight="Bold"
+                                    Foreground="#21A366"
+                                    Text="① 本地数据模式" />
+                                <TextBlock
+                                    Margin="0,5,0,0"
+                                    FontSize="11"
+                                    Foreground="#4A555F"
+                                    TextWrapping="Wrap"
+                                    Text="存档只存本机（%appdata%\FSL），不上传服务器；换机或重装前务必备份。" />
+                                <TextBlock
+                                    x:Name="Badge_ModeLocal"
+                                    Margin="0,7,0,0"
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Foreground="#21A366" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            x:Name="Card_ModeCloud"
+                            Grid.Column="2"
+                            Padding="12,10"
+                            Background="White"
+                            BorderBrush="#D5DAE0"
+                            BorderThickness="1.5"
+                            CornerRadius="8"
+                            Cursor="Hand"
+                            MouseLeftButtonUp="Card_ModeCloud_MouseLeftButtonUp">
+                            <StackPanel>
+                                <TextBlock
+                                    FontSize="14"
+                                    FontWeight="Bold"
+                                    Foreground="#FE780A"
+                                    Text="② 云端数据模式" />
+                                <TextBlock
+                                    Margin="0,5,0,0"
+                                    FontSize="11"
+                                    Foreground="#4A555F"
+                                    TextWrapping="Wrap"
+                                    Text="存档照常上传官方服务器；适合轻度辅助、任务省力、慢慢积累。" />
+                                <TextBlock
+                                    x:Name="Badge_ModeCloud"
+                                    Margin="0,7,0,0"
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Foreground="#FE780A" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!--  快捷入口：教程 / 自检 / 开BE玩线上  -->
+            <Grid Grid.Row="3" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    x:Name="Border_OpenTutorial"
+                    Grid.Column="0"
+                    Padding="12,9"
+                    Background="#F2F7FF"
+                    BorderBrush="#D6E4FF"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Cursor="Hand"
+                    MouseLeftButtonUp="Border_OpenTutorial_MouseLeftButtonUp"
+                    ToolTip="图文教程 · 全功能说明 · 常见问题">
+                    <StackPanel>
+                        <TextBlock FontSize="14" FontWeight="Bold" Text="使用教程" />
+                        <TextBlock Margin="0,3,0,0" FontSize="11" Foreground="#5B6B7C" Text="安装 / 注入 / 常见问题" />
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    x:Name="Border_HealthCheck"
+                    Grid.Column="2"
+                    Padding="12,9"
+                    Background="#F0FBF4"
+                    BorderBrush="#BFE8CE"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Cursor="Hand"
+                    MouseLeftButtonUp="Border_HealthCheck_MouseLeftButtonUp"
+                    ToolTip="环境自检：游戏 / FSL / 菜单 / 脚本 / 数据模式">
+                    <StackPanel>
+                        <TextBlock FontSize="14" FontWeight="Bold" Text="环境自检" />
+                        <TextBlock Margin="0,3,0,0" FontSize="11" Foreground="#4E7560" Text="一键体检 / 一键修复" />
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    x:Name="Border_Reward"
+                    Grid.Column="4"
+                    Padding="12,9"
+                    Background="#FFF8F1"
+                    BorderBrush="#F2DCC6"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Cursor="Hand"
+                    MouseLeftButtonUp="Border_Reward_MouseLeftButtonUp"
+                    ToolTip="开BE玩线上：完整防护 / 持续更新 / 一键部署">
+                    <StackPanel>
+                        <TextBlock FontSize="14" FontWeight="Bold" Text="开BE玩线上" />
+                        <TextBlock Margin="0,3,0,0" FontSize="11" Foreground="#8A6A50" Text="完整防护 · 持续更新" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

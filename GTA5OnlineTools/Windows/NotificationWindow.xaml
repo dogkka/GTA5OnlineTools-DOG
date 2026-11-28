@@ -1,0 +1,129 @@
+<ui:Window
+    x:Class="GTA5OnlineTools.Windows.NotificationWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://crazyzhang.cn/ui/2023/xaml"
+    x:Name="Window_Notification"
+    Title="DOG 免费版 · 免费公益"
+    Width="620"
+    Height="470"
+    DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
+    ResizeMode="NoResize"
+    Style="{StaticResource SystemWindowStyle}"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <ui:Window.TitleContent>
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+            <Image
+                Height="20"
+                Margin="5"
+                Source="/Assets/Favicon.ico"
+                Style="{StaticResource ImageStyle_HighQuality}" />
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="14"
+                FontWeight="Bold"
+                Text="DOG 免费版 · 免费公益" />
+        </StackPanel>
+    </ui:Window.TitleContent>
+
+    <Grid Margin="20,14,20,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Padding="16,12"
+            Background="#FFF1F0"
+            BorderBrush="#F5C2C0"
+            BorderThickness="1"
+            CornerRadius="8">
+            <StackPanel>
+                <TextBlock
+                    FontSize="20"
+                    FontWeight="Bold"
+                    Foreground="#C0392B"
+                    Text="DOG 免费版是免费公益项目，完全免费。" />
+                <TextBlock
+                    Margin="0,5,0,0"
+                    FontSize="14"
+                    Foreground="#7A2E2A"
+                    TextWrapping="Wrap"
+                    Text="禁止售卖、倒卖、二次收费；如果你付了钱，请立即找卖家退款。" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="0,12,0,0">
+            <TextBlock
+                FontSize="14"
+                FontWeight="Bold"
+                Text="只做必要的版本适配、崩溃修复与基础防护维护。" />
+            <TextBlock
+                Margin="0,4,0,0"
+                FontSize="12"
+                Foreground="#6B7680"
+                TextWrapping="Wrap"
+                Text="教程与常见问题请看群公告，或在首页打开使用教程。" />
+        </StackPanel>
+
+        <Border
+            x:Name="Border_Reward"
+            Grid.Row="2"
+            Margin="0,14,0,0"
+            Padding="16,11"
+            Background="#FFF8F1"
+            BorderBrush="#F2DCC6"
+            BorderThickness="1"
+            CornerRadius="8"
+            Cursor="Hand"
+            MouseLeftButtonUp="Border_Reward_MouseLeftButtonUp">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="#1A1A1A"
+                        Text="开BE玩线上" />
+                    <TextBlock
+                        Margin="0,3,0,0"
+                        FontSize="12"
+                        Foreground="#8A6A50"
+                        Text="完整防护 · 持续更新 · 一键部署" />
+                </StackPanel>
+                <TextBlock
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    FontSize="12"
+                    Foreground="#F0761C"
+                    Text="了解 →" />
+            </Grid>
+        </Border>
+
+        <Button
+            x:Name="Button_Dismiss"
+            Grid.Row="4"
+            Height="42"
+            Margin="0,14,0,0"
+            Background="#21A366"
+            BorderThickness="0"
+            Click="Button_Dismiss_Click"
+            Content="请稍候…"
+            Cursor="Hand"
+            FontSize="14"
+            FontWeight="Bold"
+            Foreground="White"
+            IsEnabled="False" />
+    </Grid>
+</ui:Window>

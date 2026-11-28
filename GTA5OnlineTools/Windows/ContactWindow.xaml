@@ -1,0 +1,222 @@
+<ui:Window
+    x:Class="GTA5OnlineTools.Windows.ContactWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://crazyzhang.cn/ui/2023/xaml"
+    x:Name="Window_Contact"
+    Title="联系 / 交流群 - DOG 免费版"
+    Width="470"
+    Height="650"
+    ResizeMode="NoResize"
+    Style="{StaticResource SystemWindowStyle}"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <ui:Window.TitleContent>
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+            <Image
+                Height="20"
+                Margin="5"
+                Source="/Assets/Favicon.ico"
+                Style="{StaticResource ImageStyle_HighQuality}" />
+            <TextBlock
+                VerticalAlignment="Center"
+                FontSize="14"
+                FontWeight="Bold"
+                Text="联系 / 交流群 - DOG 免费版" />
+        </StackPanel>
+    </ui:Window.TitleContent>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl
+            x:Name="TabControl_Contact"
+            Grid.Row="0"
+            Margin="8,4,8,0"
+            Background="Transparent"
+            BorderThickness="0">
+            <ui:TabItemIcon Header="QQ 交流群" Icon="&#xe616;">
+                <StackPanel>
+                    <TextBlock
+                        Margin="10,10,10,2"
+                        HorizontalAlignment="Center"
+                        FontSize="17"
+                        FontWeight="Bold"
+                        Text="QQ 交流群" />
+                    <TextBlock
+                        Margin="10,0,10,4"
+                        HorizontalAlignment="Center"
+                        FontSize="12"
+                        FontWeight="Bold"
+                        Foreground="#C0392B"
+                        Text="免费公益 · 付费请找卖家退款" />
+
+                    <Border
+                        Margin="14,4,14,0"
+                        Padding="12,10"
+                        Background="#F7F8FA"
+                        BorderBrush="#E1E4E8"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="15" FontWeight="Bold" Text="主群：472770575" />
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Foreground="#C0392B"
+                                    Text="已满" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Padding="14,5"
+                                Background="#12B7F5"
+                                Foreground="White"
+                                Tag="472770575"
+                                Click="Button_CopyGroup_Click"
+                                Content="复制" />
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        Margin="14,8,14,0"
+                        Padding="12,10"
+                        Background="#F7F8FA"
+                        BorderBrush="#E1E4E8"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="15" FontWeight="Bold" Text="备用1：1121769473" />
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Foreground="#C0392B"
+                                    Text="已满" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Padding="14,5"
+                                Background="#12B7F5"
+                                Foreground="White"
+                                Tag="1121769473"
+                                Click="Button_CopyGroup_Click"
+                                Content="复制" />
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        Margin="14,8,14,0"
+                        Padding="12,10"
+                        Background="#F7F8FA"
+                        BorderBrush="#E1E4E8"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="15" FontWeight="Bold" Text="备用2：1129626000" />
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Foreground="#C0392B"
+                                    Text="已满" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Padding="14,5"
+                                Background="#12B7F5"
+                                Foreground="White"
+                                Tag="1129626000"
+                                Click="Button_CopyGroup_Click"
+                                Content="复制" />
+                        </Grid>
+                    </Border>
+
+                    <Border
+                        Margin="14,8,14,0"
+                        Padding="12,10"
+                        Background="#F0FBF4"
+                        BorderBrush="#BFE8CE"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock FontSize="15" FontWeight="Bold" Text="备用3：1128353048" />
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    FontWeight="Bold"
+                                    Foreground="#21A366"
+                                    Text="推荐加入" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Padding="14,5"
+                                Background="#21A366"
+                                Foreground="White"
+                                Tag="1128353048"
+                                Click="Button_CopyGroup_Click"
+                                Content="复制" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ui:TabItemIcon>
+            <ui:TabItemIcon Header="商务合作" Icon="&#xe6e3;">
+                <StackPanel>
+                    <TextBlock
+                        Margin="10,10,10,2"
+                        HorizontalAlignment="Center"
+                        FontSize="17"
+                        FontWeight="Bold"
+                        Text="商务合作，备注来意" />
+                    <Image
+                        Width="360"
+                        Height="390"
+                        Margin="10,6"
+                        HorizontalAlignment="Center"
+                        Source="/Assets/contact_wechat.jpg"
+                        Stretch="Uniform" />
+                </StackPanel>
+            </ui:TabItemIcon>
+        </TabControl>
+
+        <Button
+            Grid.Row="1"
+            Margin="0,4,0,10"
+            Padding="24,6"
+            HorizontalAlignment="Center"
+            Background="#34A853"
+            Click="Button_Close_Click"
+            Content="关闭" />
+    </Grid>
+
+</ui:Window>
