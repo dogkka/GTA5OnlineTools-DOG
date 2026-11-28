@@ -20,7 +20,6 @@ public static class FileHelper
     public const string Res_FSL_WINMM = $"{ResFiles}.FSL.WINMM.dll";
     public const string Res_Lua_LuaPack = $"{ResFiles}.Lua.LuaPack.zip";
     public const string Res_Lua_UltimateMenuLegacy = $"{ResFiles}.Lua.UltimateMenu_V3_1.73_Legacy.lua";
-    public const string Res_Lua_DogInjectFx = $"{ResFiles}.Lua.DOG_InjectFx.lua";
     public const string Res_Tutorial = $"{ResFiles}.Tutorial.html";
 
     //////////////////////////////////////////////////////////////////
@@ -276,7 +275,6 @@ public static class FileHelper
             var items = new (string res, string fileName)[]
             {
                 (Res_Lua_UltimateMenuLegacy, "Ultimate_Menu_V3_1.73_Legacy.lua"),
-                (Res_Lua_DogInjectFx, "DOG_InjectFx.lua"),
             };
 
             var targetDir = Dir_AppData_YimMenu_Scripts;
@@ -306,7 +304,7 @@ public static class FileHelper
                 installed.Add(fileName);
             }
 
-            var message = $"传承版脚本包安装完成：{string.Join("、", installed)} → {targetDir}\n其中 Ultimate_Menu_V3 为汉化版（适配 1.73 b3889）；DOG_InjectFx.lua 为「注入成功」启动动画（每次注入自动播放）";
+            var message = $"传承版脚本包安装完成：{string.Join("、", installed)} → {targetDir}\n其中 Ultimate_Menu_V3 为汉化版（适配 1.73 b3889）；注入动画已内置在菜单 DLL，无需 Lua 脚本";
             if (backedUp > 0)
                 message += $"\n已备份被覆盖的旧文件 {backedUp} 个到：{backupDir}";
             message += "\n如游戏/菜单正在运行：菜单内 Scripts → Reload All；否则下次注入自动加载";
@@ -322,7 +320,7 @@ public static class FileHelper
     /// <summary>
     /// [DOG] 传承版「自愈补齐」：注入前自动检查，缺什么补什么（已有文件一律不动，不覆盖用户版本/配置）：
     ///  - 脚本目录没有任何 Ultimate_Menu*.lua → 部署内嵌 UM V3（玩法脚本：前置 / 分红 / 刷钱 / 等级）；
-    ///  - DOG_InjectFx.lua 缺失 → 部署注入动画；
+    ///  - 旧版 DOG_InjectFx.lua 若存在 → 删除（注入动画已内置到菜单 DLL，避免重复播放）；
     ///  - %AppData%\YimMenu\settings.json 不存在 → 预写默认呼出键 F7（VK 118，菜单 设置 → 热键 内可改；
     ///    Mr-X 版本读取 settings.json 为「缺键合并默认」的容错逻辑，写入片段不会破坏其它设置）。
     /// </summary>
@@ -336,6 +334,7 @@ public static class FileHelper
             CreateDirectory(targetDir);
 
             var installed = new List<string>();
+            var removed   = new List<string>();
 
             // 0) 旧英文版（含工具内置 CRLF 变体）/ 旧汉化版脚本自动升级为最新汉化版（按已知哈希精确识别，先备份再覆盖）
             var standardPath = Path.Combine(targetDir, "Ultimate_Menu_V3_1.73_Legacy.lua");
@@ -365,12 +364,19 @@ public static class FileHelper
                     installed.Add("Ultimate_Menu_V3_1.73_Legacy.lua");
             }
 
-            // 2) 注入动画
+            // 2) 旧版 Lua 注入动画：动画已内置到菜单 DLL，存在则删除，避免重复播放
             var animDest = Path.Combine(targetDir, "DOG_InjectFx.lua");
-            if (!File.Exists(animDest))
+            if (File.Exists(animDest))
             {
-                if (ExtractNamedResFile(assembly, Res_Lua_DogInjectFx, animDest))
-                    installed.Add("DOG_InjectFx.lua");
+                try
+                {
+                    File.Delete(animDest);
+                    removed.Add("DOG_InjectFx.lua");
+                }
+                catch
+                {
+                    // 文件被占用时下次再清理，不阻断其它补齐项
+                }
             }
 
             // 3) 默认呼出键 F7（仅当配置文件不存在时写入）
@@ -389,12 +395,14 @@ public static class FileHelper
                 settingsWritten = true;
             }
 
-            if (installed.Count == 0 && !settingsWritten)
+            if (installed.Count == 0 && removed.Count == 0 && !settingsWritten)
                 return (false, string.Empty);
 
             var parts = new List<string>();
             if (installed.Count > 0)
                 parts.Add("脚本：" + string.Join("、", installed));
+            if (removed.Count > 0)
+                parts.Add("已清理旧版 Lua 动画：" + string.Join("、", removed));
             if (settingsWritten)
                 parts.Add("默认呼出键 F7（菜单 设置 → 热键 可改）");
 
