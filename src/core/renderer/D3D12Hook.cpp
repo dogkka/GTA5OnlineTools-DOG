@@ -275,7 +275,7 @@ namespace YimMenu
             wc.lpszClassName = "YimMenuDummyWindow";
 
             RegisterClassExA(&wc);
-            hwnd = CreateWindowA(wc.lpszClassName, "YimMenu Dummy Window", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
+            hwnd = CreateWindowA(wc.lpszClassName, "DOG Dummy Window", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, wc.hInstance, nullptr);
 
             swapChainDesc1.BufferCount = 3;
             swapChainDesc1.Width = 0;
@@ -831,21 +831,27 @@ namespace YimMenu
         // overflow crash ~1 minute after injection. Root fix: never re-tangle
         // existing hooks here, only attach to the freshly created swapchain.
 
-        // Pre-pass order matters:
+        // [DOG 2026-11-28] 只有“同一个窗口”重建才需要先释放：
+        // DXGI 在旧 flip 链仍被引用时会拒绝给同一 HWND 建新链（E_ACCESSDENIED），
+        // 释放必须发生在 CreateSwapChain 之前；但如果是外部覆层（Discord / OBS /
+        // Steam 串流）在别的窗口建链，提前释放会把我们的 hook 和渲染目标拆掉，
+        // 旧链却还在跑 —— 菜单从此永久消失。
+        const bool sameWindow = (self.m_Window == nullptr) || (hwnd == self.m_Window);
+
+        // Pre-pass order (same window only):
         // 1) retire the per-instance hook on the OLD chain while it is still
         //    alive - the VMTHook destructor writes the original vtable pointer
         //    back into the object, which would corrupt the heap if the object
         //    is already gone;
         // 2) then drop our backbuffer references (this is what lets the game
-        //    replace the chain at all; without it DXGI fails the creation with
-        //    E_ACCESSDENIED / 0x80070005 and the game raises ERR_GFX_D3D_DEFERRED_MEM).
-        if (self.m_SwapchainVmt)
+        //    replace the chain at all).
+        if (sameWindow && self.m_SwapchainVmt)
         {
             LOGF(INFO, "CreateSwapchain pre-pass: retiring hook on the old chain {:#x}.", reinterpret_cast<uintptr_t>(self.m_SwapChain));
             self.m_SwapchainVmt.reset();
         }
 
-        if (self.m_OnResizeBuffers)
+        if (sameWindow && self.m_OnResizeBuffers)
         {
             LOGF(INFO, "CreateSwapchain pre-pass: releasing render targets (old chain {:#x}) before creation.", reinterpret_cast<uintptr_t>(self.m_SwapChain));
             self.m_OnResizeBuffers();

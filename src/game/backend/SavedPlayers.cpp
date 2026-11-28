@@ -10,6 +10,7 @@
 #include "types/socialclub/rlQueryPresenceAttributesContext.hpp"
 #include "types/socialclub/rlScGamerHandle.hpp"
 #include "types/socialclub/rlScTaskStatus.hpp"
+#include "game/features/system/LowSpecMode.hpp"
 
 namespace YimMenu::Features
 {
@@ -133,7 +134,9 @@ namespace YimMenu
 	{
 		while (g_Running)
 		{
-			if (Features::_AutoUpdateEnabled.GetState() && std::chrono::system_clock::now() - m_LastPlayerInfoFetch > AUTO_REFRESH_TIME && Pointers.GetPresenceAttributes)
+			// [DOG] 低配模式：玩家数据库自动更新间隔 3min -> 10min
+			const auto refresh_time = Features::IsLowSpecMode() ? std::chrono::minutes(10) : AUTO_REFRESH_TIME;
+			if (Features::_AutoUpdateEnabled.GetState() && std::chrono::system_clock::now() - m_LastPlayerInfoFetch > refresh_time && Pointers.GetPresenceAttributes)
 			{
 				FetchPlayerInfo(true);
 				m_LastPlayerInfoFetch = std::chrono::system_clock::now();

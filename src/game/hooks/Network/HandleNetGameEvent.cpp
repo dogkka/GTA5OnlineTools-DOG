@@ -27,6 +27,31 @@ namespace YimMenu::Hooks
 		*reinterpret_cast<std::uint32_t*>(0x118LL * event_index + (uint64_t)event_mgr + 4 * source_player->m_PlayerIndex + 0x458) = event_handled_bits;
 	}
 
+	// [DOG] 防护策略：武器伤害事件按发送者 1 秒窗口限流（主机 60 / 普通 40）。
+	// 防护总开关关闭或“只记录”时放行。
+	static bool WeaponDamageRateLimited(int player_id, bool host)
+	{
+		struct Bucket
+		{
+			DWORD start;
+			int count;
+		};
+
+		static Bucket buckets[32]{};
+		if (player_id < 0 || player_id >= 32)
+			return true;
+
+		const DWORD now = GetTickCount();
+		auto& bucket    = buckets[player_id];
+		if (bucket.start == 0 || now - bucket.start >= 1000)
+		{
+			bucket.start = now;
+			bucket.count = 0;
+		}
+
+		return ++bucket.count > (host ? 60 : 40);
+	}
+
 	// Returns true if bad event
 	static bool ScanExplosionEvent(CExplosionEvent& event, Player player)
 	{
@@ -165,6 +190,19 @@ namespace YimMenu::Hooks
 			if (event.m_WeaponType == "WEAPON_TRANQUILIZER"_J)
 			{
 				LOGF(WARNING, "Blocked WEAPON_DAMAGE_EVENT from {} with m_WeaponType == WEAPON_TRANQUILIZER", player.GetName());
+				return false;
+			}
+
+			if (!Features::ShouldBypassScriptEventProtection()
+			    && WeaponDamageRateLimited(player.GetId(), player.IsHost()))
+			{
+				static DWORD s_LastWeaponFloodLog = 0;
+				const DWORD now                  = GetTickCount();
+				if (now - s_LastWeaponFloodLog >= 5000)
+				{
+					s_LastWeaponFloodLog = now;
+					LOGF(WARNING, "Blocked WEAPON_DAMAGE_EVENT flood from {}", player.GetName());
+				}
 				return false;
 			}
 

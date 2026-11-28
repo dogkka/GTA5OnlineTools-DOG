@@ -64,28 +64,51 @@ namespace YimMenu
 		return veh;
 	}
 
-	void Vehicle::Fix()
+	bool Vehicle::Fix()
 	{
 		ENTITY_ASSERT_VALID();
 		ENTITY_ASSERT_CONTROL();
 		ENTITY_ASSERT_SCRIPT_CONTEXT();
 
-		if (!VEHICLE::GET_DOES_VEHICLE_HAVE_DAMAGE_DECALS(GetHandle()))
-			return;
+		if (!IsValid())
+			return false;
 
-		// this is what carmod_shop does to repair your vehicle
-		VEHICLE::SET_VEHICLE_FIXED(GetHandle());
-		ENTITY::SET_ENTITY_HEALTH(GetHandle(), 1000, 0, 0);
-		VEHICLE::SET_VEHICLE_ENGINE_HEALTH(GetHandle(), 1000.f);
-		VEHICLE::SET_VEHICLE_PETROL_TANK_HEALTH(GetHandle(), 1000.f);
-		VEHICLE::SET_VEHICLE_DIRT_LEVEL(GetHandle(), 0.f);
-		GRAPHICS::REMOVE_DECALS_FROM_VEHICLE(GetHandle());
-		ENTITY::FORCE_ENTITY_AI_AND_ANIMATION_UPDATE(GetHandle());
+		const auto handle = GetHandle();
+
+		// [DOG 2026-10-13] 原闸门只认「车上有划痕贴花」：冒烟/发动机损伤/爆胎/车身变形/着火等
+		// 不产生贴花的损伤会被静默跳过（用户反馈「修复载具不生效」的根因之一）。
+		// 现在任一损伤信号即执行完整修复；完全健康才跳过（保留原闸门语义，避免无谓原生调用）。
+		bool damaged = VEHICLE::GET_DOES_VEHICLE_HAVE_DAMAGE_DECALS(handle)
+		    || ENTITY::GET_ENTITY_HEALTH(handle) < 1000
+		    || VEHICLE::GET_VEHICLE_ENGINE_HEALTH(handle) < 1000.0f
+		    || VEHICLE::GET_VEHICLE_PETROL_TANK_HEALTH(handle) < 1000.0f
+		    || VEHICLE::GET_VEHICLE_BODY_HEALTH(handle) < 1000.0f
+		    || FIRE::IS_ENTITY_ON_FIRE(handle);
+		for (int tyre = 0; !damaged && tyre < 8; ++tyre)
+			damaged = VEHICLE::IS_VEHICLE_TYRE_BURST(handle, tyre, false) != 0;
+
+		if (!damaged)
+			return false;
+
+		// this is what carmod_shop does to repair your vehicle（+ [DOG] 加固：变形/车身/不可驾驶/着火）
+		VEHICLE::SET_VEHICLE_FIXED(handle);
+		VEHICLE::SET_VEHICLE_DEFORMATION_FIXED(handle);
+		ENTITY::SET_ENTITY_HEALTH(handle, 1000, 0, 0);
+		VEHICLE::SET_VEHICLE_ENGINE_HEALTH(handle, 1000.f);
+		VEHICLE::SET_VEHICLE_PETROL_TANK_HEALTH(handle, 1000.f);
+		VEHICLE::SET_VEHICLE_BODY_HEALTH(handle, 1000.f);
+		VEHICLE::SET_VEHICLE_UNDRIVEABLE(handle, false);
+		VEHICLE::SET_VEHICLE_DIRT_LEVEL(handle, 0.f);
+		GRAPHICS::REMOVE_DECALS_FROM_VEHICLE(handle);
+		ENTITY::FORCE_ENTITY_AI_AND_ANIMATION_UPDATE(handle);
+		if (FIRE::IS_ENTITY_ON_FIRE(handle))
+			FIRE::STOP_ENTITY_FIRE(handle);
 		/*if (ENTITY::GET_ENTITY_MODEL(GetHandle()) == "brawler"_J)
 		{
 			VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY(GetHandle(), 1084227584);
 			PHYSICS::ACTIVATE_PHYSICS(GetHandle());
 		}*/
+		return true;
 	}
 
 	int Vehicle::GetGear()

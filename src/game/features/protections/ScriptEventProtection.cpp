@@ -150,6 +150,11 @@ namespace YimMenu::Features
 		return _ProtLogOnly.GetState();
 	}
 
+	bool ShouldBypassScriptEventProtection()
+	{
+		return !_ScriptEventProtection.GetState() || _ProtLogOnly.GetState();
+	}
+
 	static void EvaluateAutoResponse(const std::string& player, int player_id, std::uint64_t rid, unsigned long long count)
 	{
 		const int mode = _ProtAutoResponse.GetState();

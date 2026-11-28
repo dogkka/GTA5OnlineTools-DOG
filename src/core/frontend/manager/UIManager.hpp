@@ -5,13 +5,10 @@
 
 namespace YimMenu
 {
-	// Enum to represent different UI themes, append when adding new themes
+	// 免费版只保留「经典」一套界面，枚举保留一项便于配置兼容
 	enum class UITheme
 	{
 		Classic = 0,
-		Modern,
-		ModernV,
-		Modular,
 	};
 
 	class UIManager

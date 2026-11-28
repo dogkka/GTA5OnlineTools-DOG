@@ -2,6 +2,8 @@
 #include "D3D12Hook.hpp"
 #include "core/frontend/manager/styles/Themes.hpp"
 #include "game/frontend/Menu.hpp"
+#include "game/frontend/GUI.hpp"
+#include "game/features/system/LowSpecMode.hpp"
 #include <backends/imgui_impl_dx12.h>
 #include <backends/imgui_impl_win32.h>
 #include <imgui.h>
@@ -154,6 +156,25 @@ namespace YimMenu
         m_OriginalWndProc = nullptr;
     }
 
+    namespace
+    {
+        // [DOG] 低配模式：菜单/引导关闭时叠加层重绘限帧（≈30FPS），降低后台渲染开销。
+        // 返回 true = 本帧跳过叠加层绘制（游戏画面不受影响）。
+        bool ShouldThrottleOverlayFrame()
+        {
+            if (!Features::IsLowSpecMode() || GUI::IsOpen() || GUI::IsOnboarding())
+                return false;
+
+            static DWORD s_LastOverlayDraw = 0;
+            const DWORD now = GetTickCount();
+            if (now - s_LastOverlayDraw < 33) // ≈30FPS 上限
+                return true;
+
+            s_LastOverlayDraw = now;
+            return false;
+        }
+    }
+
     void Renderer::Render()
     {
 		auto device = D3D12Hook::GetDevice();
@@ -252,6 +273,13 @@ namespace YimMenu
 
         if (m_SafeToRender)
         {
+			// [DOG] 低配模式：本帧跳过叠加层重绘（限帧 ≈30FPS）
+			if (ShouldThrottleOverlayFrame())
+			{
+				m_CommandList->Close();
+				return;
+			}
+
 			D3D12_RESOURCE_BARRIER toRt{};
 			toRt.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 			toRt.Transition.pResource = m_BackBuffers[index].Get();

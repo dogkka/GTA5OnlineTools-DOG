@@ -2,6 +2,7 @@
 #include "core/commands/Command.hpp"
 #include "core/backend/ScriptMgr.hpp"
 #include "core/frontend/Notifications.hpp"
+#include "core/logger/Breadcrumbs.hpp"
 #include "core/localization/Localization.hpp"
 #include "game/backend/Self.hpp"
 #include "game/gta/Scripts.hpp"
@@ -66,6 +67,7 @@ namespace YimMenu::Features
 				{
 					if (VehicleRewardData->ControlStatus != 3) // success (player either saved the vehicle or exited the menu)
 					{
+						Breadcrumbs::Record("vehicle", "save-as-PV done");
 						VehicleRewardData->TransactionStatus = 0;
 						VehicleRewardData->Garage = 0;
 						VehicleRewardData->GarageOffset = 0;
@@ -121,5 +123,5 @@ namespace YimMenu::Features
 		}
 	};
 
-	static _SavePersonalVehicle __SavePersonalVehicle{"savepersonalvehicle", "保存个人载具", "将你当前乘坐的载具保存为个人载具。"};
+	static _SavePersonalVehicle __SavePersonalVehicle{"savepersonalvehicle", "保存个人载具", "将你当前乘坐的载具保存为个人载具。注意顺序：先改装、后保存——保存之后再改的配置不会入库（顺序反了就重新刷一辆重来）。"};
 }

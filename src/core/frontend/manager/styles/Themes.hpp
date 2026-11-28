@@ -5,11 +5,8 @@
 
 namespace YimMenu
 {
-	// Forward declarations of each theme's render function, append when adding new themes
+	// 免费版只保留经典界面
 	extern void RenderClassicTheme();
-	extern void RenderModernTheme();
-	extern void RenderModernVTheme();
-	extern void RenderModularTheme();
 	extern void SetupStyle();
 	extern void DefaultStyle();
 }

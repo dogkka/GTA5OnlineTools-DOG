@@ -16,6 +16,9 @@
 #include "game/gta/Natives.hpp"
 #include "game/gta/invoker/Invoker.hpp"
 #include "game/pointers/Pointers.hpp"
+#include "game/features/system/LowSpecMode.hpp"
+
+#include <chrono>
 
 namespace YimMenu::Features
 {
@@ -66,45 +69,57 @@ namespace YimMenu
 			const float scale  = scale_cmd->GetState();
 			const bool showTags = tags_cmd->GetState();
 
-			std::vector<BarRow> rows;
-			for (auto& [id, player] : Players::GetPlayers())
+			// [DOG] 低配模式：行数据降频重建（4Hz 缓存复用）；普通模式保持每帧重建
+			static std::vector<BarRow> s_Rows;
+			static auto s_LastRebuild = std::chrono::steady_clock::time_point{};
+			const auto now = std::chrono::steady_clock::now();
+			const bool rebuild_rows = !Features::IsLowSpecMode() || s_Rows.empty() || now - s_LastRebuild >= std::chrono::milliseconds(250);
+
+			if (rebuild_rows)
 			{
-				if (!player.IsValid() || player.GetId() == self.GetId())
-					continue;
-
-				auto ped = player.GetPed();
-				if (!ped)
-					continue;
-
-				const auto pos = ped.GetPosition();
-				const float dx = pos.x - selfPos.x;
-				const float dy = pos.y - selfPos.y;
-				const float dz = pos.z - selfPos.z;
-				const float dist = std::sqrt(dx * dx + dy * dy + dz * dz);
-
-				std::string tags;
-				if (showTags)
+				s_Rows.clear();
+				for (auto& [id, player] : Players::GetPlayers())
 				{
-					if (player.IsHost())
-						tags += "主机 ";
+					if (!player.IsValid() || player.GetId() == self.GetId())
+						continue;
+
+					auto ped = player.GetPed();
+					if (!ped)
+						continue;
+
+					const auto pos = ped.GetPosition();
+					const float dx = pos.x - selfPos.x;
+					const float dy = pos.y - selfPos.y;
+					const float dz = pos.z - selfPos.z;
+					const float dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+
+					std::string tags;
+					if (showTags)
+					{
+						if (player.IsHost())
+							tags += "主机 ";
+						if (player.IsModder())
+							tags += "作弊者 ";
+						if (ped.IsDead())
+							tags += "死亡 ";
+						if (ped.GetVehicle())
+							tags += "载具 ";
+					}
+
+					ImU32 color = IM_COL32(235, 240, 250, 255);
 					if (player.IsModder())
-						tags += "作弊者 ";
-					if (ped.IsDead())
-						tags += "死亡 ";
-					if (ped.GetVehicle())
-						tags += "载具 ";
+						color = IM_COL32(255, 118, 118, 255);
+					else if (player.IsHost())
+						color = IM_COL32(120, 220, 255, 255);
+
+					s_Rows.push_back({player.GetName(), tags, dist, color});
 				}
 
-				ImU32 color = IM_COL32(235, 240, 250, 255);
-				if (player.IsModder())
-					color = IM_COL32(255, 118, 118, 255);
-				else if (player.IsHost())
-					color = IM_COL32(120, 220, 255, 255);
-
-				rows.push_back({player.GetName(), tags, dist, color});
+				std::sort(s_Rows.begin(), s_Rows.end(), [](const BarRow& a, const BarRow& b) { return a.dist < b.dist; });
+				s_LastRebuild = now;
 			}
 
-			std::sort(rows.begin(), rows.end(), [](const BarRow& a, const BarRow& b) { return a.dist < b.dist; });
+			auto& rows = s_Rows;
 
 			ImFont* font = ImGui::GetFont();
 			ImDrawList* dl = ImGui::GetBackgroundDrawList();

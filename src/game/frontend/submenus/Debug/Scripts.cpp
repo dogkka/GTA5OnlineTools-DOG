@@ -1356,7 +1356,8 @@ namespace YimMenu::Submenus
 						{
 							size_t end = start + 1;
 							const bool isDigit = std::isdigit(static_cast<unsigned char>(tokenView[start]));
-							while (end < tokenView.size() && std::isdigit(static_cast<unsigned char>(tokenView[end])) == isDigit)
+							// [DOG] 去掉 int/bool 直接比较（C4805），语义不变
+							while (end < tokenView.size() && (std::isdigit(static_cast<unsigned char>(tokenView[end])) != 0) == isDigit)
 								++end;
 
 							auto translated = TranslateScriptToken(tokenView.substr(start, end - start));

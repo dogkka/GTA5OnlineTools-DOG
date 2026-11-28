@@ -20,7 +20,7 @@ namespace YimMenu::Features
 		}
 
 		static IntCommand _PopularityInterval{"nightclubpopularityinterval", "人气维持间隔（分钟）", "每隔多少分钟补一次夜总会人气（0 = 连续）。", 0, 60, 5};
-		static IntCommand _SafeInterval{"nightclubsafeinterval", "保险箱检查间隔（分钟）", "每隔多少分钟检查并领取一次夜总会保险箱（0 = 连续）。", 0, 60, 5};
+		static IntCommand _SafeInterval{"nightclubsafeinterval", "保险箱检查间隔（分钟）", "每隔多少分钟检查并领取一次夜总会保险箱（最小 1 分钟；连续领取会触发交易限流）。", 1, 60, 5};
 		static IntCommand _PayTimeInterval{"nightclubpaytimeinterval", "收益计时重置间隔（分钟）", "每隔多少分钟重置一次夜总会收益计时（0 = 连续）。", 0, 60, 5};
 
 		class KeepPopularityLoop : public LoopedCommand
@@ -54,8 +54,13 @@ namespace YimMenu::Features
 
 				static auto lastRun = std::chrono::steady_clock::now() - std::chrono::hours(1);
 
+				// [DOG] 间隔下限 1 分钟：0（连续）会每 tick 提交领取请求，容易触发交易限流
+				auto interval = _SafeInterval.GetState();
+				if (interval < 1)
+					interval = 1;
+
 				const auto now = std::chrono::steady_clock::now();
-				if (std::chrono::duration_cast<std::chrono::minutes>(now - lastRun).count() >= _SafeInterval.GetState())
+				if (std::chrono::duration_cast<std::chrono::minutes>(now - lastRun).count() >= interval)
 				{
 					const auto player = Self::GetPlayer();
 					if (player.IsValid())

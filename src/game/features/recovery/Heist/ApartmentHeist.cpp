@@ -1,5 +1,6 @@
 #include "core/commands/IntCommand.hpp"
 #include "core/commands/Command.hpp"
+#include "game/features/recovery/RecoveryClickGuard.hpp"
 #include "game/gta/Stats.hpp"
 #include "game/backend/Players.hpp"
 #include "game/gta/ScriptGlobal.hpp"
@@ -113,8 +114,16 @@ namespace YimMenu::Features
 		{
 			using Command::Command;
 
+			RecoveryClickGuard m_Guard; // [DOG] 结算防连点（3 秒）
+
 			virtual void OnCall() override
 			{
+				if (!m_Guard.Pass())
+				{
+					RecoveryClickGuard::WarnTooFast("立即完成");
+					return;
+				}
+
 				if (auto thread = Scripts::FindScriptThread("fm_mission_controller"_J))
 				{
 					Scripts::ForceScriptHost(thread);
@@ -133,8 +142,16 @@ namespace YimMenu::Features
 		{
 			using Command::Command;
 
+			RecoveryClickGuard m_Guard; // [DOG] 结算防连点（3 秒）
+
 			virtual void OnCall() override
 			{
+				if (!m_Guard.Pass())
+				{
+					RecoveryClickGuard::WarnTooFast("立即完成（太平洋）");
+					return;
+				}
+
 				if (auto thread = Scripts::FindScriptThread("fm_mission_controller"_J))
 				{
 					Scripts::ForceScriptHost(thread);

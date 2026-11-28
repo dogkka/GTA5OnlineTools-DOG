@@ -10,28 +10,98 @@
 #include "game/gta/Vehicle.hpp"
 #include "game/gta/data/VehicleValues.hpp"
 
+#include <windows.h>
+
 namespace YimMenu
 {
+	namespace
+	{
+		// [DOG 2026-10-13] 用户输入 → 宽字符路径：优先按 UTF-8（ImGui 原生字节）解释；
+		// 非法 UTF-8（例如从 GBK 程序粘贴来的中文）回退按系统 ANSI 代码页解释；两者都失败才报错。
+		// 背景：u8path()（窄→宽）与 path::string()（宽→窄）在字符不可映射时会抛 1113：
+		// 「No mapping for the Unicode character exists in the target multi-byte code page.」
+		std::filesystem::path PathFromUserInput(const std::string& input)
+		{
+			if (input.empty())
+				return {};
+
+			try
+			{
+				return std::filesystem::u8path(input);
+			}
+			catch (const std::exception&)
+			{
+			}
+
+			// 回退顺序：系统 ANSI（中文 Windows = GBK）→ 显式 936（进程若为 UTF-8 代码页时兜底）
+			for (const UINT code_page : {static_cast<UINT>(CP_ACP), 936u})
+			{
+				if (const int len = MultiByteToWideChar(code_page, 0, input.c_str(), static_cast<int>(input.size()), nullptr, 0); len > 0)
+				{
+					std::wstring wide(static_cast<std::size_t>(len), L'\0');
+					MultiByteToWideChar(code_page, 0, input.c_str(), static_cast<int>(input.size()), wide.data(), len);
+					return std::filesystem::path(wide);
+				}
+			}
+
+			throw std::invalid_argument("名称包含无法识别的字符编码，请改用纯中文/英文/数字。");
+		}
+
+		std::string PathToDisplay(const std::filesystem::path& path)
+		{
+			const auto u8 = path.u8string();
+			return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
+		}
+	}
+
 	Folder SavedVehicles::CheckFolder(std::string folderName)
 	{
-		return FileMgr::GetProjectFolder("./saved_json_vehicles/" + folderName);
+		// [DOG] 中文等 Unicode 输入 → 宽字符路径（非法编码自动回退，见 PathFromUserInput）
+		return FileMgr::GetProjectFolder(std::filesystem::path("./saved_json_vehicles") / PathFromUserInput(folderName));
 	}
 
 	void SavedVehicles::RefreshList(std::string folderName, std::vector<std::string>& folders, std::vector<std::string>& files)
 	{
 		folders.clear();
-
-		const auto file_path = CheckFolder();
-		for (const auto& directory_entry : std::filesystem::directory_iterator(file_path.Path()))
-			if (directory_entry.is_directory())
-				folders.push_back(directory_entry.path().filename().generic_string());
-
 		files.clear();
 
-		const auto file_path2 = CheckFolder(folderName);
-		for (const auto& directory_entry : std::filesystem::directory_iterator(file_path2.Path()))
-			if (directory_entry.path().extension() == ".json")
-				files.push_back(directory_entry.path().filename().generic_string());
+		// [DOG] 全面防御：遍历用 error_code 版迭代器、显示名用 u8string（ImGui 需要 UTF-8）、异常全拦截
+		auto filename_u8 = [](const std::filesystem::path& path) -> std::string {
+			const auto u8 = path.filename().u8string();
+			return std::string(reinterpret_cast<const char*>(u8.data()), u8.size());
+		};
+
+		try
+		{
+			if (const auto root = CheckFolder(); std::filesystem::is_directory(root.Path()))
+			{
+				std::error_code ec;
+				for (std::filesystem::directory_iterator it(root.Path(), ec), end; it != end; it.increment(ec))
+				{
+					std::error_code dir_ec;
+					if (it->is_directory(dir_ec))
+						folders.push_back(filename_u8(it->path()));
+					if (ec)
+						break;
+				}
+			}
+
+			if (const auto target = CheckFolder(folderName); std::filesystem::is_directory(target.Path()))
+			{
+				std::error_code ec;
+				for (std::filesystem::directory_iterator it(target.Path(), ec), end; it != end; it.increment(ec))
+				{
+					if (it->path().extension() == ".json")
+						files.push_back(filename_u8(it->path()));
+					if (ec)
+						break;
+				}
+			}
+		}
+		catch (const std::exception& e)
+		{
+			LOG(WARNING) << "SavedVehicles::RefreshList: " << e.what();
+		}
 	}
 
 	nlohmann::json SavedVehicles::GetJson(Vehicle veh)
@@ -131,25 +201,62 @@ namespace YimMenu
 
 	void SavedVehicles::Save(std::string folderName, std::string fileName)
 	{
-		if (auto veh = Self::GetVehicle(); veh && veh.IsValid())
+		try
 		{
-			ReplaceString(fileName, ".", "");
-			fileName += ".json";
+			auto veh = Self::GetVehicle();
+			if (!veh || !veh.IsValid())
+			{
+				Notifications::Show("保存载具", "尝试保存一辆不存在的载具。", NotificationType::Warning);
+				return;
+			}
 
-			const auto file = SavedVehicles::CheckFolder(folderName).GetFile(fileName);
+			// [DOG] 名称清理：非法字符会让建目录/建文件直接抛 C++ 异常（2026-10-13 闪退根因）
+			folderName = SanitizePathComponent(folderName);
+			ReplaceString(fileName, ".", "");
+			fileName = SanitizePathComponent(fileName);
+
+			if (fileName.empty())
+			{
+				Notifications::Show("保存载具", "文件名无效（为空或全为非法字符）。", NotificationType::Warning);
+				return;
+			}
+			if (folderName.find("..") != std::string::npos)
+			{
+				Notifications::Show("保存载具", "文件夹名无效（不允许 ..）。", NotificationType::Warning);
+				return;
+			}
+
+			const auto file = SavedVehicles::CheckFolder(folderName).GetFile(PathFromUserInput(fileName + ".json"));
 			std::ofstream file_stream(file.Path(), std::ios::out | std::ios::trunc);
+			if (!file_stream.is_open())
+			{
+				Notifications::Show("保存载具", "无法创建文件：文件夹名或文件名不可用。", NotificationType::Error);
+				return;
+			}
+
 			file_stream << SavedVehicles::GetJson(veh).dump(4);
 			file_stream.close();
+
+			Notifications::Show("保存载具", std::format("已保存：{}/{}", folderName.empty() ? "根目录" : PathToDisplay(PathFromUserInput(folderName)), PathToDisplay(PathFromUserInput(fileName))), NotificationType::Success);
 		}
-		else
-			Notifications::Show("保存载具", "尝试保存一辆不存在的载具。", NotificationType::Warning);
+		catch (const std::exception& e)
+		{
+			LOG(WARNING) << "SavedVehicles::Save: folder=\"" << folderName << "\" file=\"" << fileName << "\" err: " << e.what();
+			Notifications::Show("保存载具", std::format("保存失败（已拦截，未影响游戏）：{}", e.what()), NotificationType::Error);
+		}
 	}
 
 	void SavedVehicles::Load(std::string folderName, std::string fileName, bool spawnInside)
 	{
-		if (!fileName.empty())
+		try
 		{
-			const auto file = CheckFolder(folderName).GetFile(fileName).Path();
+			if (fileName.empty())
+			{
+				Notifications::Show("保存载具", "请先选择一个文件。", NotificationType::Warning);
+				return;
+			}
+
+			const auto file = CheckFolder(folderName).GetFile(PathFromUserInput(fileName)).Path();
 
 			if (!std::filesystem::exists(file))
 			{
@@ -159,30 +266,25 @@ namespace YimMenu
 
 			std::ifstream file_stream(file);
 			nlohmann::json vehicle_json;
+			file_stream >> vehicle_json;
+			auto veh = SpawnFromJson(vehicle_json);
 
-			try
+			if (veh)
 			{
-				file_stream >> vehicle_json;
-				auto veh = SpawnFromJson(vehicle_json);
-
-				if (veh)
-				{
-					if (spawnInside)
-						Self::GetPed().SetInVehicle(veh.GetHandle());
-					Notifications::Show("保存载具", std::format("已生成 {}。", fileName), NotificationType::Success);
-				}
-				else
-					Notifications::Show("保存载具", std::format("无法生成 {}。", fileName), NotificationType::Error);
+				if (spawnInside)
+					Self::GetPed().SetInVehicle(veh.GetHandle());
+				Notifications::Show("保存载具", std::format("已生成 {}。", fileName), NotificationType::Success);
 			}
-			catch (std::exception& e)
-			{
-				LOG(WARNING) << e.what();
-			}
+			else
+				Notifications::Show("保存载具", std::format("无法生成 {}（文件内容无效）。", fileName), NotificationType::Error);
 
 			file_stream.close();
 		}
-		else
-			Notifications::Show("保存载具", "请先选择一个文件。", NotificationType::Warning);
+		catch (const std::exception& e)
+		{
+			LOG(WARNING) << "SavedVehicles::Load: folder=\"" << folderName << "\" file=\"" << fileName << "\" err: " << e.what();
+			Notifications::Show("保存载具", std::format("加载失败（已拦截）：{}", e.what()), NotificationType::Error);
+		}
 	}
 
 	Vehicle SavedVehicles::SpawnFromJson(nlohmann::json vehicle_json)

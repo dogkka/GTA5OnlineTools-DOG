@@ -13,13 +13,15 @@ namespace YimMenu
 	// ============================================================================================
 	// [DOG] 注入动效（设计 A：光带启动 · HUD 科技风）
 	// --------------------------------------------------------------------------------------------
-	// 每次注入（DLL 加载）后自动播放一次，约 8 秒（v2.1.40 加长加量：主字 54px、光带 560px）：
+	// 每次注入（DLL 加载）后自动播放一次，全程 30 秒：
 	//   0.00-0.90s  光带从中心向两侧展开（HUD 启动感）
-	//   0.60-1.80s  主字「注入成功」从 0.8 倍弹性放大入场（青绿 + 辉光）
-	//   1.20-2.20s  署名「D O G」宽字距浮现（金色，两侧细线同步展开）
+	//   0.60-1.80s  主字「DOG」从 0.8 倍弹性放大入场（金色 + 辉光）
+	//   1.20-2.20s  「GTA5 线上小助手 · DOG 免费版」与「DOG 二开版 · 完全免费」浮现
 	//   1.90-2.80s  高光从左向右扫过整组文字
 	//   2.80-6.60s  呼吸停留（辉光强度 ±15% 波动）
 	//   6.60-8.00s  谢幕：整体上浮渐隐、光带收拢
+	//   8.20-29.0s  右上角常驻小卡片（免费声明 + 禁止售卖）
+	//   29.0-30.0s  卡片淡出，动画结束
 	//
 	// 实现说明：纯 ImDrawList 前景绘制（无窗口、无交互、不写 imgui.ini）；
 	// 所有节奏 / 配色 / 尺寸均为下方 constexpr 参数，集中可调。
@@ -27,7 +29,11 @@ namespace YimMenu
 	namespace InjectFx
 	{
 		// ---------- 时间轴（秒） ----------
-		constexpr float kDuration = 8.00f;
+		constexpr float kDuration = 30.00f;
+		constexpr float kFullEnd = 8.00f;
+		constexpr float kCornerStart = 8.20f;
+		constexpr float kCornerFadeOutStart = 29.00f;
+		constexpr float kCornerEnd = 30.00f;
 		constexpr float kBandOpenEnd = 0.90f;
 		constexpr float kTitleInStart = 0.60f;
 		constexpr float kTitleInEnd = 1.80f;
@@ -39,18 +45,18 @@ namespace YimMenu
 		constexpr float kFadeEnd = 8.00f;
 
 		// ---------- 配色 ----------
-		constexpr ImVec4 kTitleColor{0.36f, 0.95f, 0.76f, 1.0f}; // 主字：青绿
-		constexpr ImVec4 kDogColor{1.00f, 0.84f, 0.36f, 1.0f};   // 署名：金色
-		constexpr ImVec4 kBandColor{0.30f, 0.90f, 0.76f, 1.0f};  // 光带：青绿
+		constexpr ImVec4 kTitleColor{1.00f, 0.84f, 0.36f, 1.0f};    // 主字 DOG：金色
+		constexpr ImVec4 kSubtitleColor{0.36f, 0.95f, 0.76f, 1.0f}; // 小助手名：青绿
+		constexpr ImVec4 kFreeColor{1.00f, 1.00f, 1.00f, 1.0f};     // 免费声明：白色
+		constexpr ImVec4 kBandColor{0.30f, 0.90f, 0.76f, 1.0f};     // 光带：青绿
 
 		// ---------- 布局 ----------
-		constexpr float kTitleSize = 54.0f;      // 主字号（v2.1.40：34 → 54）
-		constexpr float kDogSize = 22.0f;        // 署名字号（15 → 22）
+		constexpr float kTitleSize = 54.0f;      // 主字 DOG
+		constexpr float kNameSize = 20.0f;       // 小助手名
+		constexpr float kFreeSize = 16.0f;       // 免费声明
 		constexpr float kBandWidth = 560.0f;     // 光带最大宽度（340 → 560）
 		constexpr float kBandThickness = 3.0f;   // 光带厚度
 		constexpr float kBandGlowHeight = 40.0f; // 光带下方光晕高度
-		constexpr float kDogGap = 44.0f;         // 署名字距
-		constexpr float kDogLineLen = 96.0f;     // 署名两侧细线长度
 		constexpr float kRiseDistance = 18.0f;   // 谢幕上浮距离
 		constexpr float kScreenAnchorY = 0.42f;  // 纵向锚点（屏高 42%，中央偏上）
 
@@ -117,45 +123,45 @@ namespace YimMenu
 			dl->AddText(font, size, pos, Col(color, alpha), text);
 		}
 
-		// 逐字绘制的「D O G」署名（金色宽字距 + 两侧细线），并输出其边界（供扫光使用）
-		void DrawSignature(ImDrawList* dl, float cx, float y, float alpha, float spread, ImVec2& outMin, ImVec2& outMax)
+		// 居中绘制一行文字，并输出边界（供扫光使用）
+		void DrawCenteredText(ImDrawList* dl, ImFont* font, float size, float cx, float y, const ImVec4& color, const char* text, float alpha, float glow, ImVec2& outMin, ImVec2& outMax)
 		{
+			if (font == nullptr || text == nullptr)
+				return;
+
+			const ImVec2 ts = font->CalcTextSizeA(size, FLT_MAX, 0.0f, text);
+			outMin = ImVec2{cx - ts.x * 0.5f, y - ts.y * 0.5f};
+			outMax = ImVec2{cx + ts.x * 0.5f, y + ts.y * 0.5f};
+			AddGlowText(dl, font, size, outMin, color, text, alpha, glow);
+		}
+
+		// 8 秒后缩到右上角常驻的免费声明卡片
+		void DrawCornerCard(ImDrawList* dl, float t, float screenW)
+		{
+			if (t < kCornerStart)
+				return;
+
 			ImFont* font = Menu::Font::g_DefaultFont;
 			if (font == nullptr)
 				return;
 
-			const char* letters[3] = {"D", "O", "G"};
-			ImVec2 sizes[3];
-			float totalWidth = 0.0f;
-			for (int i = 0; i < 3; i++)
-			{
-				sizes[i] = font->CalcTextSizeA(kDogSize, FLT_MAX, 0.0f, letters[i]);
-				totalWidth += sizes[i].x + (i < 2 ? kDogGap : 0.0f);
-			}
+			float alpha = std::clamp((t - kCornerStart) / 0.8f, 0.0f, 1.0f);
+			if (t > kCornerFadeOutStart)
+				alpha *= std::clamp(1.0f - (t - kCornerFadeOutStart) / (kCornerEnd - kCornerFadeOutStart), 0.0f, 1.0f);
+			if (alpha <= 0.001f)
+				return;
 
-			float x = cx - totalWidth * 0.5f;
-			outMin = ImVec2{x, y};
-			outMax = ImVec2{x + totalWidth, y + sizes[0].y};
+			const float w = 300.0f;
+			const float h = 78.0f;
+			const float x = screenW - w - 24.0f;
+			const float y = 92.0f;
 
-			for (int i = 0; i < 3; i++)
-			{
-				AddGlowText(dl, font, kDogSize, ImVec2{x, y}, kDogColor, letters[i], alpha, 0.45f);
-				x += sizes[i].x + kDogGap;
-			}
+			dl->AddRectFilled(ImVec2{x, y}, ImVec2{x + w, y + h}, IM_COL32(8, 9, 12, static_cast<int>(190 * alpha)), 8.0f);
+			dl->AddRect(ImVec2{x, y}, ImVec2{x + w, y + h}, Col(kTitleColor, 0.55f * alpha), 8.0f, 0, 1.5f);
 
-			// 两侧细线（随出场进度从内向外展开）
-			const float lineLen = kDogLineLen * spread;
-			const float lineY = y + sizes[0].y * 0.5f;
-			const float lineGap = 18.0f;
-			if (lineLen > 1.0f)
-			{
-				dl->AddRectFilledMultiColor(
-				    ImVec2{outMin.x - lineGap - lineLen, lineY - 1.0f}, ImVec2{outMin.x - lineGap, lineY + 1.0f},
-				    Col(kDogColor, 0.0f), Col(kDogColor, 0.7f * alpha), Col(kDogColor, 0.7f * alpha), Col(kDogColor, 0.0f));
-				dl->AddRectFilledMultiColor(
-				    ImVec2{outMax.x + lineGap, lineY - 1.0f}, ImVec2{outMax.x + lineGap + lineLen, lineY + 1.0f},
-				    Col(kDogColor, 0.7f * alpha), Col(kDogColor, 0.0f), Col(kDogColor, 0.0f), Col(kDogColor, 0.7f * alpha));
-			}
+			AddGlowText(dl, font, 18.0f, ImVec2{x + 14.0f, y + 10.0f}, kTitleColor, "DOG 免费版", alpha, 0.25f);
+			AddGlowText(dl, font, 13.0f, ImVec2{x + 14.0f, y + 36.0f}, kFreeColor, "完全免费 · 禁止售卖", alpha, 0.0f);
+			AddGlowText(dl, font, 12.0f, ImVec2{x + 14.0f, y + 56.0f}, kSubtitleColor, "GTA5 线上小助手", alpha, 0.0f);
 		}
 
 		// 每帧绘制；播放完毕自动停止（DLL 生命周期内只播一次；每次注入自然重播）
@@ -179,6 +185,17 @@ namespace YimMenu
 			const float cx = *Pointers.ScreenResX * 0.5f;
 			const float cy = *Pointers.ScreenResY * kScreenAnchorY;
 
+			ImDrawList* dl = ImGui::GetForegroundDrawList();
+			if (dl == nullptr)
+				return;
+
+			// 8 秒后主视觉谢幕，切到右上角常驻卡片，直到 30 秒。
+			if (t >= kFullEnd)
+			{
+				DrawCornerCard(dl, t, *Pointers.ScreenResX);
+				return;
+			}
+
 			// ---- 全局时间轴派生量 ----
 			float alpha = 1.0f;
 			float rise = 0.0f;
@@ -194,13 +211,10 @@ namespace YimMenu
 				breath = 1.0f + 0.15f * std::sin((t - 2.8f) * 2.0f * 3.14159265f / 1.2f);
 
 			const float originY = cy - rise;
-			ImDrawList* dl = ImGui::GetForegroundDrawList();
-			if (dl == nullptr)
-				return;
-
 			const float bandY = originY - 92.0f;
-			const float titleY = originY - 44.0f;
-			const float dogY = originY + 40.0f;
+			const float titleY = originY - 48.0f;
+			const float nameY = originY + 28.0f;
+			const float freeY = originY + 56.0f;
 
 			// ---- ① 光带 ----
 			{
@@ -225,17 +239,17 @@ namespace YimMenu
 				}
 			}
 
-			// ---- ② 主字「注入成功」 ----
+			// ---- ② 主字「DOG」 ----
 			ImVec2 titleMin{}, titleMax{};
 			{
-				ImFont* font = Menu::Font::g_OverlayFont;
+				ImFont* font = Menu::Font::g_OverlayFont != nullptr ? Menu::Font::g_OverlayFont : ImGui::GetFont();
 				if (font != nullptr && t >= kTitleInStart)
 				{
 					const float p = EaseOutBack((t - kTitleInStart) / (kTitleInEnd - kTitleInStart));
 					const float fadeIn = std::clamp((t - kTitleInStart) / 0.35f, 0.0f, 1.0f);
 					const float scale = 0.8f + 0.2f * p;
 					const float size = kTitleSize * scale;
-					const char* text = "注入成功";
+					const char* text = "DOG";
 					const ImVec2 ts = font->CalcTextSizeA(size, FLT_MAX, 0.0f, text);
 
 					titleMin = ImVec2{cx - ts.x * 0.5f, titleY - ts.y * 0.5f};
@@ -245,22 +259,24 @@ namespace YimMenu
 				}
 			}
 
-			// ---- ③ 署名「D O G」 ----
-			ImVec2 dogMin{}, dogMax{};
+			// ---- ③ 小助手名 + 免费声明 ----
+			ImVec2 nameMin{}, nameMax{}, freeMin{}, freeMax{};
+			ImFont* textFont = Menu::Font::g_DefaultFont != nullptr ? Menu::Font::g_DefaultFont : ImGui::GetFont();
 			if (t >= kDogInStart)
 			{
 				const float p = EaseOutCubic((t - kDogInStart) / (kDogInEnd - kDogInStart));
-				DrawSignature(dl, cx, dogY, p * alpha, p, dogMin, dogMax);
+				DrawCenteredText(dl, textFont, kNameSize, cx, nameY, kSubtitleColor, "GTA5 线上小助手 · DOG 免费版", p * alpha, 0.2f, nameMin, nameMax);
+				DrawCenteredText(dl, textFont, kFreeSize, cx, freeY, kFreeColor, "DOG 二开版 · 完全免费", p * alpha, 0.0f, freeMin, freeMax);
 			}
 
 			// ---- ④ 扫光（掠过整组文字） ----
 			if (t >= kShimmerStart && t <= kShimmerEnd && titleMax.x > titleMin.x)
 			{
 				const float p = EaseOutCubic((t - kShimmerStart) / (kShimmerEnd - kShimmerStart));
-				const float left = titleMin.x - 20.0f;
-				const float right = titleMax.x + 20.0f;
+				const float left = std::min({titleMin.x, nameMin.x, freeMin.x}) - 20.0f;
+				const float right = std::max({titleMax.x, nameMax.x, freeMax.x}) + 20.0f;
 				const float top = titleMin.y - 12.0f;
-				const float bottom = (dogMax.y > dogMin.y ? dogMax.y : titleMax.y) + 12.0f;
+				const float bottom = std::max({titleMax.y, nameMax.y, freeMax.y}) + 12.0f;
 				const float scanX = Lerp(left - 60.0f, right + 60.0f, p);
 				constexpr float scanW = 64.0f;
 
@@ -285,7 +301,7 @@ namespace YimMenu
 			_OnboardingComplete.SetState(true);
 		}
 
-		// 每次注入：播放「注入成功 · DOG」动效（约 8 秒后自动结束）
+		// 每次注入：播放「DOG」动效（8 秒居中，随后右上角常驻卡片，30 秒结束）
 		InjectFx::Draw();
 	}
 }

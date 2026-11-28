@@ -45,4 +45,21 @@ namespace YimMenu
 		while ((pos = str.find(str1, pos)) != std::string::npos)
 			str.replace(pos, strlen(str1), str2);
 	}
+
+	// [DOG] 清理 Windows 路径组件中的非法字符（保留中文等 Unicode，仅按字节剔除非法 ASCII；
+	// 用于用户输入的文件名/文件夹名 —— 非法字符会令 std::filesystem 直接抛异常）
+	inline std::string SanitizePathComponent(std::string str)
+	{
+		std::string result;
+		result.reserve(str.size());
+		for (unsigned char ch : str)
+		{
+			if (ch < 0x20 || ch == '<' || ch == '>' || ch == ':' || ch == '"' || ch == '/' || ch == '\\' || ch == '|' || ch == '?' || ch == '*')
+				continue;
+			result.push_back(static_cast<char>(ch));
+		}
+		while (!result.empty() && (result.back() == '.' || result.back() == ' '))
+			result.pop_back();
+		return result;
+	}
 }

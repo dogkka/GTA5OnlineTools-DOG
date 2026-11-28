@@ -3,3 +3,5 @@ build/
 .vs
 out/
 build-clean/
+build-free/
+build-legacy/

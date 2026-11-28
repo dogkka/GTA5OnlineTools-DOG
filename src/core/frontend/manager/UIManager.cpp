@@ -2,14 +2,14 @@
 #include "game/pointers/Pointers.hpp"
 #include "game/frontend/Menu.hpp"
 #include "core/commands/ListCommand.hpp"
+#include "core/logger/Breadcrumbs.hpp"
+
+#include <cstdio>
 
 namespace YimMenu::Features
 {
 	static const std::vector<std::pair<int, const char*>> g_StyleOptions = {
 		{0, "经典"},
-		{1, "现代"},
-		{2, "现代（纵向）"},
-	    {3, "现代（模块化）"},
 	};
 
 	// Expose as global reference so other code can use it
@@ -42,31 +42,18 @@ namespace YimMenu
 	void UIManager::SetActiveSubmenuImpl(const std::shared_ptr<Submenu> submenu)
 	{
 		m_ActiveSubmenu = submenu;
+		if (submenu)
+		{
+			char detail[Breadcrumbs::kDetailSize];
+			std::snprintf(detail, sizeof(detail), "submenu: %s", submenu->m_Name.c_str());
+			Breadcrumbs::Record("ui", detail);
+		}
 	}
 
 	void UIManager::DrawImpl()
 	{
-		int selectedIndex = Features::_StyleSelector.GetState();
-
-		// Render the selected theme based on the index, append when adding new themes
-		switch (static_cast<UITheme>(selectedIndex))
-		{
-		case UITheme::Classic:
-			RenderClassicTheme();
-			break;
-		case UITheme::Modern:
-			RenderModernTheme();
-			break;
-		case UITheme::ModernV:
-			RenderModernVTheme();
-			break;
-		case UITheme::Modular:
-			RenderModularTheme();
-			break;
-		default:
-			RenderClassicTheme(); // Default theme
-			break;
-		}
+		// 免费版固定经典界面
+		RenderClassicTheme();
 	}
 
 	std::shared_ptr<Submenu> UIManager::GetActiveSubmenuImpl()

@@ -1,6 +1,9 @@
 #include "BoolCommand.hpp"
 #include "core/backend/FiberPool.hpp"
 #include "Commands.hpp"
+#include "core/logger/Breadcrumbs.hpp"
+
+#include <cstdio>
 
 namespace YimMenu
 {
@@ -33,6 +36,13 @@ namespace YimMenu
 
 	void BoolCommand::SetState(bool state)
 	{
+		if (state != m_State)
+		{
+			char detail[Breadcrumbs::kDetailSize];
+			std::snprintf(detail, sizeof(detail), "%s -> %s", m_Name.c_str(), state ? "ON" : "OFF");
+			Breadcrumbs::Record("toggle", detail);
+		}
+
 		if (state && !m_State)
 		{
 			FiberPool::Push([this] {

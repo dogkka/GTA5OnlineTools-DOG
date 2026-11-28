@@ -38,6 +38,8 @@ namespace YimMenu::Features
 	// 防护分组 / 只记录模式
 	bool IsProtectionCategoryEnabled(const char* event_name);
 	bool IsProtectionLogOnly();
+	// 总开关关闭或“只记录”时，脚本事件 / PackedEvents 必须原包放行
+	bool ShouldBypassScriptEventProtection();
 
 	// 名单（按 RID）
 	bool IsRidWhitelisted(std::uint64_t rid);

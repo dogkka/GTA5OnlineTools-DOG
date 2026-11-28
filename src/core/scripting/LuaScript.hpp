@@ -4,6 +4,8 @@
 #include "LuaConfig.hpp"
 #include "LuaUserInterface.hpp"
 
+#include <mutex>
+
 namespace YimMenu
 {
 	enum class MenuEvent
@@ -49,6 +51,7 @@ namespace YimMenu
 		LoadState m_LoadState = LoadState::EMPTY;
 		lua_State* m_State = nullptr;
 		std::string m_FileName;
+		mutable std::mutex m_PathMutex; // [DOG] P3-1: GetPath/SetPath 跨线程保护（脚本线程 × UI 线程）
 		std::string m_ModuleName;
 		bool m_IsMalfunctioning = false; // when this is set to true, the script will be unloaded next tick
 		std::vector<ScriptCallback> m_ScriptCallbacks;
@@ -106,9 +109,18 @@ namespace YimMenu
 			return m_ModuleName;
 		}
 
-		std::string_view GetPath()
+		// [DOG] 返回拷贝并加锁：SetPath 在脚本线程调用、GetPath 会被 UI(渲染)线程调用，
+		// 直接暴露 string_view 存在数据竞争（审查遗留 P3-1）
+		std::string GetPath() const
 		{
+			std::lock_guard lock(m_PathMutex);
 			return m_FileName;
+		}
+
+		void SetPath(std::string path)
+		{
+			std::lock_guard lock(m_PathMutex);
+			m_FileName = std::move(path);
 		}
 
 		// we're guaranteed to have a LuaScript for each lua_State, so we can return it as a reference

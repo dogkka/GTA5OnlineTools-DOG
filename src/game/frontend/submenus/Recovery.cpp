@@ -37,6 +37,7 @@ namespace YimMenu::Submenus
 		//auto casinoBlackJack = std::make_shared<Group>("二十一点");
 		//auto casinoRoulette = std::make_shared<Group>("轮盘");
 
+		generalGroup->AddItem(std::make_shared<BoolCommandItem>("freeshopping"_J));
 		generalGroup->AddItem(std::make_shared<BoolCommandItem>("playallmissionssolo"_J));
 		generalGroup->AddItem(std::make_shared<BoolCommandItem>("unlockgtaplus"_J));
 		generalGroup->AddItem(std::make_shared<BoolCommandItem>("overriderpmultiplier"_J));
@@ -85,16 +86,28 @@ namespace YimMenu::Submenus
 		autoShopGroup->AddItem(std::make_shared<ListCommandItem>("autoshopcontract"_J));
 		autoShopGroup->AddItem(std::make_shared<CommandItem>("skipautoshoppreps"_J));
 
+		// [DOG] 连赢防锁：每日赢额上限 / 冷却 / 轮盘每日次数 自动绕过
+		casinoSlots->AddItem(std::make_shared<BoolCommandItem>("casinobypassbans"_J));
 		casinoSlots->AddItem(std::make_shared<BoolCommandItem>("casinomanipulaterigslotmachines"_J));
 		casinoSlots->AddItem(std::make_shared<ConditionalItem>("casinomanipulaterigslotmachines"_J, std::make_shared<ListCommandItem>("casinoslotmode"_J)));
+		// [DOG] 研发工具：老虎机探针（实机定标安全窗口索引；测试期用，正式版可保留）
+		casinoSlots->AddItem(std::make_shared<CommandItem>("casinoslotsprobe"_J));
+		// [DOG] 研发工具：老虎机快照（转动后记录结果数字，赢/输对比用）
+		casinoSlots->AddItem(std::make_shared<CommandItem>("casinoslotsnap"_J));
+		// [DOG] 研发工具：老虎机自动快照（开启后每把自动记录，不再手点）
+		casinoSlots->AddItem(std::make_shared<BoolCommandItem>("casinoslotsautosnap"_J));
 		casinoSlots->AddItem(std::make_shared<ImGuiItem>([] {
 			ImGui::TextDisabled("%s", "需在赌场老虎机附近生效。");
 		}));
 
-		casinoWheel->AddItem(std::make_shared<BoolCommandItem>("casinoluckywheel"_J));
-		casinoWheel->AddItem(std::make_shared<ConditionalItem>("casinoluckywheel"_J, std::make_shared<ListCommandItem>("casinoluckywheelprize"_J)));
+		casinoWheel->AddItem(std::make_shared<ListCommandItem>("casinoluckywheelprize"_J));
+		casinoWheel->AddItem(std::make_shared<BoolCommandItem>("casinowheelrig"_J));
+		casinoWheel->AddItem(std::make_shared<CommandItem>("casinoluckywheel"_J));
 		casinoWheel->AddItem(std::make_shared<ImGuiItem>([] {
-			ImGui::TextDisabled("%s", "站在幸运转盘旁、转动前生效。");
+			ImGui::TextDisabled("%s", "转盘必中：选好奖品并开启「转盘必中（指定奖品）」后，正常走到转盘按 E 转动即可；动画停留位置仅供参考，奖励以所选为准。");
+		}));
+		casinoWheel->AddItem(std::make_shared<ImGuiItem>([] {
+			ImGui::TextDisabled("%s", "每日多次：开启「赌场限制绕过」后冷却自动清零，可连转；「结算所选奖品」为旧版一次性方式（增强版上可能无效）。");
 		}));
 
 		limitedUnlocks->AddItem(std::make_shared<CommandItem>("unlocklimiteditems"_J));

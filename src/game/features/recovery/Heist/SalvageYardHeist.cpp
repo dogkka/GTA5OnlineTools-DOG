@@ -8,6 +8,7 @@
 #include "game/gta/Scripts.hpp"
 #include "game/gta/Stats.hpp"
 #include "game/pointers/Pointers.hpp"
+#include "game/features/recovery/RecoveryClickGuard.hpp"
 
 namespace YimMenu::Features
 {
@@ -153,8 +154,16 @@ namespace YimMenu::Features
 		public:
 			using Command::Command;
 
+			RecoveryClickGuard m_Guard; // [DOG] 结算防连点（3 秒）
+
 			virtual void OnCall() override
 			{
+				if (!m_Guard.Pass())
+				{
+					RecoveryClickGuard::WarnTooFast("秒过赃车店任务");
+					return;
+				}
+
 				bool found = false;
 
 				for (const auto& mission : kMissions)

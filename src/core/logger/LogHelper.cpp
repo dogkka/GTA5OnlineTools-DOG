@@ -62,6 +62,14 @@ namespace YimMenu
 				consoleMode &= ~(ENABLE_QUICK_EDIT_MODE);
 
 				SetConsoleMode(m_ConsoleHandle, consoleMode);
+
+				// [DOG] 隐藏控制台窗口：日志照常写入 cout.log / 界面日志；
+				// 避免新手误关该窗口导致游戏进程一并退出
+				if (!m_DidConsoleExist)
+				{
+					if (const auto consoleWindow = ::GetConsoleWindow(); consoleWindow != nullptr)
+						::ShowWindow(consoleWindow, SW_HIDE);
+				}
 			}
 		}
 

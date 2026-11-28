@@ -1,11 +1,20 @@
 #include "Submenu.hpp"
 #include "core/localization/Localization.hpp"
+#include "core/logger/Breadcrumbs.hpp"
+
+#include <cstdio>
 
 namespace YimMenu
 {
 	void Submenu::SetActiveCategory(const std::shared_ptr<Category> category)
 	{
 		m_ActiveCategory = category;
+		if (category)
+		{
+			char detail[Breadcrumbs::kDetailSize];
+			std::snprintf(detail, sizeof(detail), "category: %s", category->m_Name.c_str());
+			Breadcrumbs::Record("ui", detail);
+		}
 	}
 
 	void Submenu::AddCategory(std::shared_ptr<Category>&& category)

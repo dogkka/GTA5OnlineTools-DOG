@@ -16,6 +16,11 @@
 #include "core/memory/ModuleMgr.hpp"
 #include "core/logger/LogSink.hpp"
 #include "Onboarding.hpp"
+#include "Version.hpp"
+
+#include <algorithm>
+#include <cstdio>
+#include <imgui_internal.h>
 
 namespace YimMenu
 {
@@ -51,9 +56,30 @@ namespace YimMenu
 			    }
 
 			    ImGui::PushFont(Menu::Font::g_DefaultFont);
-			    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImU32(ImColor(15, 15, 15)));
+			    // [DOG] 固定传承版同款深青底，不再允许自定义
+			    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImU32(ImColor(19, 61, 81, 220)));
 
 			    UIManager::Draw();
+
+			    // [DOG] 免费版常驻标识：贴在菜单窗口下沿，截图必带，又不遮 HUD。
+			    {
+				    ImGuiWindow* menu_window = ImGui::FindWindowByName("##ClassicInputWindow");
+				    ImDrawList* dl           = ImGui::GetForegroundDrawList();
+				    ImFont* font             = Menu::Font::g_DefaultFont;
+				    if (menu_window && dl && font)
+				    {
+					    char text[128]{};
+					    std::snprintf(text, sizeof(text), "DOG 免费版 v%.*s · 完全免费 · 禁止售卖",
+					        static_cast<int>(Build::Version.size()), Build::Version.data());
+					    const ImVec2 size = font->CalcTextSizeA(13.0f, FLT_MAX, 0.0f, text);
+					    const ImVec2 display = ImGui::GetIO().DisplaySize;
+					    const float x        = menu_window->Pos.x + 2.0f;
+					    const float y        = std::min(menu_window->Pos.y + menu_window->Size.y + 3.0f, display.y - size.y - 2.0f);
+					    const ImVec2 pos{x, y};
+					    dl->AddText(font, 13.0f, {pos.x + 1.0f, pos.y + 1.0f}, IM_COL32(0, 0, 0, 140), text);
+					    dl->AddText(font, 13.0f, pos, IM_COL32(205, 205, 205, 200), text);
+				    }
+			    }
 
 			    ImGui::PopStyleColor();
 			    ImGui::PopFont();

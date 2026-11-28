@@ -56,7 +56,7 @@ namespace YimMenu::Submenus
 		auto gui = std::make_shared<Category>("界面");
 		auto game = std::make_shared<Category>("游戏");
 
-		auto uiStyle = std::make_shared<Group>("界面");
+		auto perf = std::make_shared<Group>("性能");
 		auto playerEsp = std::make_shared<Group>("玩家 ESP", 10);
 		auto pedEsp = std::make_shared<Group>("行人 ESP", 10);
 		auto objectEsp = std::make_shared<Group>("物体 ESP");
@@ -68,9 +68,6 @@ namespace YimMenu::Submenus
 		auto webConsole = std::make_shared<Group>("远程控制台");
 
 		hotkeys->AddItem(std::make_shared<ImGuiItem>(Hotkeys));
-
-		// Players
-		uiStyle->AddItem(std::make_shared<ListCommandItem>("styleselector"_J));
 
 		playerEsp->AddItem(std::make_shared<BoolCommandItem>("espdrawplayers"_J));
 		playerEsp->AddItem(std::make_shared<ConditionalItem>("espdrawplayers"_J, std::make_shared<BoolCommandItem>("espdrawdeadplayers"_J)));
@@ -111,6 +108,11 @@ namespace YimMenu::Submenus
 
 		overlay->AddItem(std::make_shared<BoolCommandItem>("overlay"_J));
 		overlay->AddItem(std::make_shared<ConditionalItem>("overlay"_J, std::make_shared<BoolCommandItem>("overlayfps"_J)));
+
+		perf->AddItem(std::make_shared<BoolCommandItem>("lowspecmode"_J));
+		perf->AddItem(std::make_shared<ImGuiItem>([] {
+			ImGui::TextDisabled("%s", "开启后：玩家面板降频、菜单关闭时叠加层限帧（约30FPS）、后台刷新降频；菜单打开时不受影响。");
+		}));
 
 		chat->AddItem(std::make_shared<CommandItem>("clearchat"_J));
 		protection->AddItem(std::make_shared<BoolCommandItem>("scripteventprotection"_J));
@@ -258,14 +260,13 @@ namespace YimMenu::Submenus
 		game->AddItem(executor);
 		game->AddItem(webConsole);
 
-		gui->AddItem(uiStyle);
+		gui->AddItem(perf);
 		gui->AddItem(overlay);
 		gui->AddItem(chat);
 
 		AddCategory(std::move(hotkeys));
 		AddCategory(std::move(gui));
 		AddCategory(std::move(game));
-		AddCategory(DrawGUISettingsMenu());
 		AddCategory(BuildLuaScriptsMenu());
 	}
 }

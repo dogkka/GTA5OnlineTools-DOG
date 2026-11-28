@@ -15,7 +15,7 @@ namespace rage
 	class netArrayMgr;
 	class netEventMgr;
 	class netCatalog;
-	class netCatalogBaseItem;
+	struct netCatalogBaseItem; // [DOG] P3-5: 与新定义（struct）对齐，消除 C4099 隐患
 	class fwBasePool;
 	class fwVehiclePool;
 	class rlSessionInfo;

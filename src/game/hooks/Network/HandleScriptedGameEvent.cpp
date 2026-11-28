@@ -14,10 +14,197 @@
 #include "core/util/Joaat.hpp"
 
 #include <chrono>
+#include <atomic>
+#include <string_view>
+#include <unordered_set>
 #include <unordered_map>
 
 namespace YimMenu::Hooks
 {
+	// [DOG] 畸形脚本事件可能被高频重放，日志 5 秒最多一条，避免刷盘。
+	static bool ShouldLogMalformedScriptEvent()
+	{
+		static std::atomic<DWORD> last_tick{0};
+		const DWORD now = GetTickCount();
+		DWORD previous = last_tick.load(std::memory_order_relaxed);
+		if (previous != 0 && now - previous < 5000)
+			return false;
+		return last_tick.compare_exchange_strong(previous, now, std::memory_order_relaxed);
+	}
+
+	// [DOG] 防护策略：按事件类型校验最小载荷。m_ArgsSize 单位是字节
+	// （见 CScriptedGameEvent::Deserialize 的 ReadArrayBytes），
+	// 结构体 GetSize() 也返回字节，两者可以直接比较。
+	static const char* ValidateScriptEventArgs(std::uint32_t index, std::uint32_t args_size)
+	{
+		if (args_size < sizeof(SCRIPT_EVENT) || args_size > sizeof(std::int64_t) * 54)
+			return "malformed-size";
+
+		switch (static_cast<ScriptEventIndex>(index))
+		{
+		case ScriptEventIndex::Bounty:
+			if (args_size < SCRIPT_EVENT_BOUNTY::GetSize())
+				return "malformed-size";
+			break;
+		case ScriptEventIndex::SendTextLabelSMS:
+			if (args_size < SCRIPT_EVENT_SEND_TEXT_LABEL_MESSAGE::GetSize())
+				return "malformed-size";
+			break;
+		case ScriptEventIndex::InteriorControl:
+			if (args_size < sizeof(SCRIPT_EVENT_SEND_TO_INTERIOR))
+				return "malformed-size";
+			break;
+		case ScriptEventIndex::Teleport:
+			if (args_size < sizeof(SCRIPT_EVENT_SEND_TO_PROPERTY))
+				return "malformed-size";
+			break;
+		case ScriptEventIndex::StartScriptBegin:
+			if (args_size < sizeof(SCRIPT_EVENT_FORCE_PLAYER_ON_MISSION))
+				return "malformed-size";
+			break;
+		case ScriptEventIndex::StartScriptProceed:
+			if (args_size < sizeof(SCRIPT_EVENT_FORCE_PLAYER_ON_MISSION_SERVER_ACK))
+				return "malformed-size";
+			break;
+		default:
+			break;
+		}
+
+		return nullptr;
+	}
+
+	// [DOG] 防护策略：公开链路里最常见的越界参数（TSE / 强制活动 / 传送）。
+	// 这些检查不依赖防护分类开关，属于崩溃安全底线。
+	static const char* ValidateScriptEventParams(std::uint32_t index, const std::int64_t* args, std::uint32_t args_size)
+	{
+		if (!args || args_size < 3 * 8)
+			return "malformed-size";
+
+		const auto a3 = args_size >= 4 * 8 ? args[3] : 0;
+
+		switch (static_cast<ScriptEventIndex>(index))
+		{
+		case ScriptEventIndex::TSECommand:
+			if (args_size < 4 * 8)
+				return "malformed-size";
+			if (a3 != static_cast<std::int64_t>(ScriptEventIndex::TSECommandRotateCam)
+			    && a3 != static_cast<std::int64_t>(ScriptEventIndex::TSECommandSound)
+			    && a3 != static_cast<std::int64_t>(ScriptEventIndex::TSECommandLaunchHeist)
+			    && a3 != 0)
+				return "invalid-params";
+			break;
+		case ScriptEventIndex::TSECommandRotateCam:
+		case ScriptEventIndex::TSECommandLaunchHeist:
+			if (args_size < 4 * 8)
+				return "malformed-size";
+			if (a3 < 0 || a3 > 1000)
+				return "invalid-params";
+			break;
+		case ScriptEventIndex::TSECommandSound:
+			if (args_size < 4 * 8)
+				return "malformed-size";
+			if (a3 < 0 || a3 > 10000)
+				return "invalid-params";
+			break;
+		case ScriptEventIndex::StartActivity:
+			if (args_size < 4 * 8)
+				return "malformed-size";
+			if (a3 < 0 || a3 > 300)
+				return "invalid-params";
+			break;
+		case ScriptEventIndex::Teleport:
+			if (args_size < 6 * 8)
+				return "malformed-size";
+			if (args[4] < 0 || args[4] > 255 || args[5] < 0 || args[5] > 255)
+				return "invalid-params";
+			break;
+		case ScriptEventIndex::SendToLocation:
+			if (args_size < 6 * 8)
+				return "malformed-size";
+			if (args[3] < 0 || args[3] > 255 || args[4] < 0 || args[4] > 255)
+				return "invalid-params";
+			break;
+		case ScriptEventIndex::MCTeleport:
+			if (args_size < 5 * 8)
+				return "malformed-size";
+			if (args[4] < 0 || args[4] > 32)
+				return "invalid-params";
+			break;
+		default:
+			break;
+		}
+
+		return nullptr;
+	}
+
+	// [DOG] 防护策略：同一发送者 + 同一事件 1 秒内超过 20 条视为刷屏。
+	// 只拦截，不做自动拉黑（免费线不引入自动反制）。
+	static bool ScriptEventRateLimited(int sender_id, std::uint32_t index)
+	{
+		struct Slot
+		{
+			std::uint64_t key;
+			std::uint32_t window_start;
+			int count;
+		};
+
+		static Slot slots[64]{};
+		const auto key = (static_cast<std::uint64_t>(static_cast<std::uint32_t>(sender_id)) << 32) | index;
+		const auto now = static_cast<std::uint32_t>(GetTickCount());
+
+		Slot* slot = nullptr;
+		for (auto& candidate : slots)
+		{
+			if (candidate.key == key)
+			{
+				slot = &candidate;
+				break;
+			}
+		}
+		if (!slot)
+		{
+			for (auto& candidate : slots)
+			{
+				if (candidate.key == 0)
+				{
+					slot = &candidate;
+					break;
+				}
+			}
+		}
+		if (!slot)
+			slot = &slots[key % 64];
+
+		if (slot->key != key)
+		{
+			slot->key          = key;
+			slot->window_start = now;
+			slot->count        = 0;
+		}
+
+		if (now - slot->window_start >= 1000)
+		{
+			slot->window_start = now;
+			slot->count        = 0;
+		}
+
+		return ++slot->count > 20;
+	}
+
+	// [DOG] 防护策略：踢人/崩溃类属于确定性攻击，即使对方是好友或白名单也照拦。
+	static bool IsHostileCategory(const char* name)
+	{
+		static const std::unordered_set<std::string_view> s_Hostile = {
+		    "CeoKick",
+		    "KickFromInterior",
+		    "VehicleKick",
+		    "NetworkBail",
+		    "Crash",
+		    "NotificationCrash",
+		};
+		return s_Hostile.contains(name);
+	}
+
 		static bool IsProtectionMasterEnabled()
 	{
 		static auto cmd = Commands::GetCommand<BoolCommand>("scripteventprotection"_J);
@@ -74,7 +261,7 @@ namespace YimMenu::Hooks
 
 		if (!blacklisted)
 		{
-			if (Features::IsRidWhitelisted(rid))
+			if (Features::IsRidWhitelisted(rid) && !IsHostileCategory(name))
 				return false;
 
 			if (!Features::IsProtectionCategoryEnabled(name))
@@ -123,12 +310,46 @@ namespace YimMenu::Hooks
 
 	bool Network::HandleScriptedGameEvent(Player player, CScriptedGameEvent& event)
 	{
+		// [DOG] m_ArgsSize 单位是「字节」（Deserialize 用 ReadArrayBytes）。
+		// 小于一个 SCRIPT_EVENT 头 → 取 EventIndex 会读到结构体外；
+		// 大于 54 个 qword → 后面的 Lua 表 / 结构体访问都会越界。
+		if (event.m_ArgsSize < sizeof(SCRIPT_EVENT) || event.m_ArgsSize > sizeof(event.m_Args))
+		{
+			if (ShouldLogMalformedScriptEvent())
+				LOGF(WARNING, "Blocked malformed scripted event (args {} bytes) from {}", event.m_ArgsSize, player.GetName());
+			return false;
+		}
+
+		SCRIPT_EVENT* script_event = reinterpret_cast<SCRIPT_EVENT*>(event.m_Args);
+		const auto event_index     = static_cast<std::uint32_t>(script_event->GetEventIndex());
+
+		// [DOG] 防护策略：按事件类型校验最小载荷与关键参数范围。
+		if (const char* reason = ValidateScriptEventArgs(event_index, event.m_ArgsSize))
+		{
+			if (ShouldLogMalformedScriptEvent())
+				LOGF(WARNING, "Blocked scripted event 0x{:X} ({} bytes, {}) from {}", event_index, event.m_ArgsSize, reason, player.GetName());
+			return false;
+		}
+
+		if (const char* reason = ValidateScriptEventParams(event_index, event.m_Args, event.m_ArgsSize))
+		{
+			if (ShouldLogMalformedScriptEvent())
+				LOGF(WARNING, "Blocked scripted event 0x{:X} ({} bytes, {}) from {}", event_index, event.m_ArgsSize, reason, player.GetName());
+			return false;
+		}
+
+		// [DOG] 防护策略：同一发送者同一事件刷屏先拦（1 秒 > 20 条）。
+		if (ScriptEventRateLimited(player.GetId(), event_index))
+		{
+			if (ShouldLogMalformedScriptEvent())
+				LOGF(WARNING, "Blocked scripted event flood 0x{:X} from {}", event_index, player.GetName());
+			return false;
+		}
+
 		if (!CheckLuaScripts(player, event))
 			return false;
 
-		SCRIPT_EVENT* script_event = reinterpret_cast<SCRIPT_EVENT*>(event.m_Args);
-
-		switch (static_cast<ScriptEventIndex>(script_event->GetEventIndex()))
+		switch (static_cast<ScriptEventIndex>(event_index))
 		{
 		case ScriptEventIndex::Bounty:
 		{

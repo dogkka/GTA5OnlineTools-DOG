@@ -10,6 +10,7 @@
 #include "game/gta/Scripts.hpp"
 #include "game/gta/Stats.hpp"
 #include "game/pointers/Pointers.hpp"
+#include "game/features/recovery/RecoveryClickGuard.hpp"
 
 #include <ctime>
 #include <fstream>
@@ -440,8 +441,16 @@ namespace YimMenu::Features
 		public:
 			using Command::Command;
 
+			RecoveryClickGuard m_Guard; // [DOG] 结算防连点（3 秒）
+
 			void OnCall() override
 			{
+				if (!m_Guard.Pass())
+				{
+					RecoveryClickGuard::WarnTooFast("立即完成终章");
+					return;
+				}
+
 				auto thread = RequireFinaleThread("立即完成终章（实验性）");
 				if (!thread)
 					return;

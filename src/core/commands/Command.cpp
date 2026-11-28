@@ -1,6 +1,7 @@
 #include "core/util/Joaat.hpp"
 #include "Command.hpp"
 #include "Commands.hpp"
+#include "core/logger/Breadcrumbs.hpp"
 
 namespace YimMenu
 {
@@ -16,6 +17,7 @@ namespace YimMenu
 
 	void Command::Call()
 	{
+		Breadcrumbs::Record("command", m_Name.c_str());
 		OnCall();
 	}
 

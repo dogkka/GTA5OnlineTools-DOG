@@ -4,6 +4,7 @@
 #include "game/backend/Players.hpp"
 #include "game/frontend/ChatDisplay.hpp"
 #include "game/hooks/Hooks.hpp"
+#include "game/features/protections/ScriptEventProtection.hpp"
 #include "game/gta/Packet.hpp"
 #include "game/backend/Self.hpp"
 #include "types/network/netEvent.hpp"
@@ -11,8 +12,68 @@
 #include "types/rage/datBitBuffer.hpp"
 #include "core/frontend/widgets/imgui_colors.h"
 
+#include <mutex>
+
 namespace YimMenu::Hooks
 {
+	// [DOG] 恶意包可以高频触发告警：同一类日志 5 秒最多一条，避免刷爆日志/磁盘。
+	static bool ShouldLogThrottled(const char* key)
+	{
+		struct Entry
+		{
+			const char* key;
+			DWORD tick;
+		};
+
+		static Entry entries[8]{};
+		static std::mutex mutex;
+
+		const DWORD now = GetTickCount();
+		std::lock_guard lock(mutex);
+		for (auto& entry : entries)
+		{
+			if (entry.key != key)
+				continue;
+			if (now - entry.tick < 5000)
+				return false;
+			entry.tick = now;
+			return true;
+		}
+
+		for (auto& entry : entries)
+		{
+			if (entry.key == nullptr)
+			{
+				entry.key = key;
+				entry.tick = now;
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	// [DOG] 防护策略：同一发送者 1 秒内的事件总数限流（主机 120 / 普通 60）。
+	bool PackedEventRateLimited(std::uint32_t msg_id, int count, bool host)
+	{
+		struct Bucket
+		{
+			DWORD start;
+			int count;
+		};
+
+		static std::unordered_map<std::uint32_t, Bucket> buckets;
+		const DWORD now = GetTickCount();
+		auto& bucket    = buckets[msg_id];
+		if (bucket.start == 0 || now - bucket.start >= 1000)
+		{
+			bucket.start = now;
+			bucket.count = 0;
+		}
+		bucket.count += count;
+		return bucket.count > (host ? 120 : 60);
+	}
+
 	static std::optional<rage::netMessage::Type> ReadType(rage::datBitBuffer& buffer)
 	{
 		if (buffer.Read<int>(14) != 0x3246)
@@ -70,9 +131,29 @@ namespace YimMenu::Hooks
 			if (buffer_size > 7296)
 				buffer_size = 7296;
 
-			int remaining = buffer_size;
+			// [DOG-FREE 2026-11-28] 对方声明的 buffer_size 必须落在包尾之内，
+			// 否则 ReadArray 会越过 m_MaxBit 读相邻内存（AV 或把垃圾当事件解析）。
+			const int max_bits_available = static_cast<int>(buffer.m_MaxBit) - buffer.m_BitsRead;
+			if (static_cast<int>(buffer_size) > max_bits_available)
+			{
+				if (ShouldLogThrottled("pe-oversize"))
+					LOGF(WARNING, "Dropped PackedEvents with oversized buffer ({} > {} bits) from {}", buffer_size, max_bits_available, player.GetName());
+				return;
+			}
 
-			while (remaining >= 39)
+			// [DOG] 防护策略：事件洪泛先拦（防护总开关关闭 / 只记录模式时放行）。
+			if (!Features::ShouldBypassScriptEventProtection()
+			    && PackedEventRateLimited(fr_evt->m_MsgId, static_cast<int>(count), player.IsHost()))
+			{
+				if (ShouldLogThrottled("pe-flood"))
+					LOGF(WARNING, "Dropped PackedEvents flood ({} events) from {}", count, player.GetName());
+				return;
+			}
+
+			int remaining = buffer_size;
+			bool drop_packed_events = false;
+
+			for (uint32_t packet_index = 0; packet_index < count && remaining >= 39; ++packet_index)
 			{
 				int bits_read = buffer.m_BitsRead;
 
@@ -83,6 +164,19 @@ namespace YimMenu::Hooks
 
 				if (buffer.Read<bool>(1))
 					buffer.Read<uint32_t>(16);
+
+				// [DOG-FREE] 头/载荷边界校验：event_data_size 是 15 位（最大
+				// 32767 位），必须放得进 remaining 和包尾，否则 ReadArray 越界。
+				const int header_bits = buffer.m_BitsRead - bits_read;
+				if (header_bits <= 0 || header_bits > remaining
+				    || static_cast<int>(event_data_size) > remaining - header_bits
+				    || buffer.m_BitsRead + static_cast<int>(event_data_size) > static_cast<int>(buffer.m_MaxBit))
+				{
+					if (ShouldLogThrottled("pe-badsize"))
+						LOGF(WARNING, "Dropped malformed PackedEvents entry (size {} header {} remaining {}) from {}", event_data_size, header_bits, remaining, player.GetName());
+					drop_packed_events = true;
+					break;
+				}
 
 				char event_data[4096 + 1];
 				if (event_data_size)
@@ -96,7 +190,20 @@ namespace YimMenu::Hooks
 				ReceiveNetGameEvent(player, event_id, event_index, event_handled_bits, event_buffer);
 
 				remaining -= (int)buffer.m_BitsRead - bits_read;
+
+				// [DOG-FREE] 防冻死：缓冲区读空后 datBitBuffer::Read 不再前进，
+				// remaining 恒定会让网络线程永久循环（表现是整个游戏冻住）。
+				if (buffer.m_BitsRead <= bits_read)
+				{
+					if (ShouldLogThrottled("pe-stuck"))
+						LOGF(WARNING, "Dropped stuck PackedEvents (no progress) from {}", player.GetName());
+					drop_packed_events = true;
+					break;
+				}
 			}
+
+			if (drop_packed_events)
+				return; // 畸形包不再交给游戏处理
 
 			break;
 		}

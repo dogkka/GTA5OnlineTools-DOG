@@ -5,12 +5,12 @@
 #include "game/frontend/submenus/Settings/GUISettings.hpp"
 #include "Version.hpp"
 
+#include <string>
+
 namespace YimMenu
 {
 	void RenderClassicTheme()
 	{
-		YimMenu::SyncColorCommandsToStyle();
-
 		float windowWidth = *YimMenu::Pointers.ScreenResX / 2.5f;
 		float centerX = (*YimMenu::Pointers.ScreenResX - windowWidth) / 2.0f;
 		float centerY = *YimMenu::Pointers.ScreenResY / 5.0f;
@@ -39,7 +39,8 @@ namespace YimMenu
 			}
 			ImGui::EndChild();
 
-			ImGui::Text("YimMenuV2 %s", Build::Tag.data());
+			// [DOG] 免费版身份：去掉上游 YimMenuV2 与 dev tag，侧栏常驻
+			ImGui::Text("DOG 免费版 %s", std::string(Build::Version).c_str());
 
 			pos.y -= 28;
 			ImGui::SetCursorPos(ImVec2(pos.x + 130, pos.y));

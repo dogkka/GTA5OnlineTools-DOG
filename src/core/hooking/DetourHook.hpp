@@ -54,7 +54,11 @@ namespace YimMenu
 	template<typename T>
 	inline DetourHook<T>::~DetourHook()
 	{
-		DisableNow();
+		// [DOG] 移植自上游 PR #899：析构时显式移除 MH 钩子（修复卸载/退出期崩溃）
+		if (m_OriginalFunc)
+		{
+			MH_RemoveHook(m_TargetFunc);
+		}
 	}
 
 	template<typename T>

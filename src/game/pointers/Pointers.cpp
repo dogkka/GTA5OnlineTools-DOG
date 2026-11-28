@@ -113,7 +113,7 @@ namespace YimMenu
 		});
 
 		constexpr auto writeNodeDataPtrn = Pattern<"48 8B 89 A8 00 00 00 48 8B 01 48 8B 40 10 48 FF E0">("WriteNodeData");
-		scanner.Add(writeNodeDataPtrn, [this](PointerCalculator ptr) {
+		scanner.AddOptional(writeNodeDataPtrn, [this](PointerCalculator ptr) {
 			WriteNodeData = ptr.As<PVOID>();
 		});
 
@@ -201,7 +201,7 @@ namespace YimMenu
 		});
 
 		constexpr auto prepareMetricForSendingPtrn = Pattern<"41 56 56 57 55 53 48 83 EC ? 4C 89 CB 4C 89 C6">("PrepareMetricForSending");
-		scanner.Add(prepareMetricForSendingPtrn, [this](PointerCalculator ptr) {
+		scanner.AddOptional(prepareMetricForSendingPtrn, [this](PointerCalculator ptr) {
 			PrepareMetricForSending = ptr.As<PVOID>();
 		});
 
@@ -270,7 +270,7 @@ namespace YimMenu
 		});
 
 		constexpr auto httpStartRequestPtrn = Pattern<"56 57 48 83 EC 28 48 89 CE 8B 81 ? ? ? ? FF C8 83 F8 04 0F 87">("HttpStartRequest");
-		scanner.Add(httpStartRequestPtrn, [this](PointerCalculator ptr) {
+		scanner.AddOptional(httpStartRequestPtrn, [this](PointerCalculator ptr) {
 			HttpStartRequest = ptr.As<PVOID>();
 		});
 
@@ -428,7 +428,7 @@ namespace YimMenu
 		});
 
 		static constexpr auto gameSkeletonUpdatePtrn = Pattern<"56 48 83 EC 20 48 8B 81 40 01 00 00 48 85 C0">("GameSkeletonUpdate");
-		scanner.Add(gameSkeletonUpdatePtrn, [this](PointerCalculator addr) {
+		scanner.AddOptional(gameSkeletonUpdatePtrn, [this](PointerCalculator addr) {
 			GameSkeletonUpdate = addr.As<PVOID>();
 		});
 
@@ -467,27 +467,23 @@ namespace YimMenu
 			GetPresenceAttributes = ptr.As<Functions::GetPresenceAttributes>();
 		});
 
-		// socialclub.dll 2.4.0.296 起：`0F 87` 后面的 rel32 是分支位移，会随 SC 版本变化，
-		// 写死字节会让整批扫描失配（表现为 "Failed to find some patterns for Social Club"）。
-		constexpr auto numHandlesPatchPtrn = Pattern<"83 FD 20 0F 87 ? ? ? ?">("NumHandlesPatch");
-		// 下面这几个都只是「好友上限 / 属性读取 / 头像接口」补丁，缺失不影响核心功能，
-		// 注册为 Optional：扫不到就跳过，不再拖垮整批扫描。
-		scanner.AddOptional(numHandlesPatchPtrn, [this](PointerCalculator ptr) {
+		constexpr auto numHandlesPatchPtrn = Pattern<"83 FD 20 0F 87 54 02 00 00">("NumHandlesPatch");
+		scanner.Add(numHandlesPatchPtrn, [this](PointerCalculator ptr) {
 			BytePatches::Add(ptr.Add(2).As<std::uint8_t*>(), 100)->Apply(); // change handle limit to 100
 		});
 
 		constexpr auto readAttributePatchPtrn = Pattern<"75 70 EB 23">("ReadAttributesPatch");
-		scanner.AddOptional(readAttributePatchPtrn, [this](PointerCalculator ptr) {
+		scanner.Add(readAttributePatchPtrn, [this](PointerCalculator ptr) {
 			BytePatches::Add(ptr.As<void*>(), std::to_array<std::uint8_t>({0x90, 0x90}))->Apply();
 		});
 
 		constexpr auto readAttributePatch2Ptrn = Pattern<"32 C0 EB ? C7 83">("ReadAttributesPatch2");
-		scanner.AddOptional(readAttributePatch2Ptrn, [this](PointerCalculator ptr) {
+		scanner.Add(readAttributePatch2Ptrn, [this](PointerCalculator ptr) {
 			BytePatches::Add(ptr.As<void*>(), std::to_array<std::uint8_t>({0xB0, 0x01}))->Apply();
 		});
 
 		constexpr auto getAvatarsPtrn = Pattern<"89 4B ? 48 8B CB E8 ? ? ? ? 84 C0">("GetAvatars");
-		scanner.AddOptional(getAvatarsPtrn, [this](PointerCalculator ptr) {
+		scanner.Add(getAvatarsPtrn, [this](PointerCalculator ptr) {
 			GetAvatars = ptr.Add(6).Add(1).Rip().As<Functions::GetAvatars>();
 		});
 

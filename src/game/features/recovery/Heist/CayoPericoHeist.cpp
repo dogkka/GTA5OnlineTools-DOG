@@ -10,6 +10,7 @@
 #include "game/backend/Tunables.hpp"
 #include "core/backend/FiberPool.hpp"
 #include "core/frontend/Notifications.hpp"
+#include "game/features/recovery/RecoveryClickGuard.hpp"
 
 namespace YimMenu::Features
 {
@@ -287,8 +288,16 @@ namespace YimMenu::Features
 		{
 			using Command::Command;
 
+			RecoveryClickGuard m_Guard; // [DOG] 结算防连点（3 秒）
+
 			virtual void OnCall() override
 			{
+				if (!m_Guard.Pass())
+				{
+					RecoveryClickGuard::WarnTooFast("立即完成");
+					return;
+				}
+
 				if (auto thread = Scripts::FindScriptThread("fm_mission_controller_2020"_J))
 				{
 					Scripts::ForceScriptHost(thread);

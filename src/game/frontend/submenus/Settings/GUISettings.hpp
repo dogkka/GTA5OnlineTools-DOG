@@ -5,12 +5,9 @@
 
 namespace YimMenu
 {
+	// [DOG] 免费版固定单一风格：颜色/圆角/布局自定义已停用
 	std::shared_ptr<Category> DrawGUISettingsMenu();
 	void InitializeColorCommands();
 	void SyncColorCommandsToStyle();
-	void LoadSettings();
-	void SaveSettings();
 	void ApplyThemeToImGui();
-	static void DrawStyleVec2(const char* label, float& x, float& y, float min, float max);
-	static void DrawStyleFloat(const char* label, float& v, float min, float max);
 }

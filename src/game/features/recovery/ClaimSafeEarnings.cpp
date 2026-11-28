@@ -6,6 +6,7 @@
 #include "game/pointers/Pointers.hpp"
 #include "types/script/globals/GPBD_FM.hpp"
 #include "types/script/globals/GPBD_FM_2.hpp"
+#include "game/features/recovery/RecoveryClickGuard.hpp"
 
 namespace YimMenu::Features
 {
@@ -58,6 +59,8 @@ namespace YimMenu::Features
 	{
 		using Command::Command;
 
+		RecoveryClickGuard m_Guard; // [DOG] 结算防连点（3 秒）
+
 		void OnCall() override
 		{
 			if (!Pointers.IsSessionStarted || !*Pointers.IsSessionStarted)
@@ -94,6 +97,13 @@ namespace YimMenu::Features
 			if (!claimRequest.CanAccess())
 			{
 				Notifications::Show("领取产业保险箱收益", "领取请求全局变量当前不可访问。", NotificationType::Error);
+				return;
+			}
+
+			// [DOG] 结算防连点：3 秒窗口，防止连续领取请求触发交易限流（钱到账前请勿连点）
+			if (!m_Guard.Pass())
+			{
+				RecoveryClickGuard::WarnTooFast("领取产业保险箱收益");
 				return;
 			}
 

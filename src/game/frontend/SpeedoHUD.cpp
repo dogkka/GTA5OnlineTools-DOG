@@ -337,6 +337,10 @@ namespace YimMenu
 
 		void DrawImpl()
 		{
+			// [DOG 2026-10-13] 总开关检查（此前遗漏：关闭「速度表」后自绘 HUD 仍在绘制）。
+			if (!CmdBool("speedometer", false))
+				return;
+
 			auto style_cmd = StyleCmd();
 			if (!style_cmd)
 				return;
@@ -692,7 +696,10 @@ namespace YimMenu
 			const float flat  = sane_mps(VehicleHandling::ReadFloat(handling, VehicleHandling::kMaxFlatVelOffset));
 			const float flat2 = sane_mps(VehicleHandling::ReadFloat(handling, VehicleHandling::kMaxFlatVel2Offset));
 			const float best  = std::max(flat, flat2);
-			if (best > seed_mps)
+			// [DOG 2026-10-13] 实测：该调教字段在改装车上可读到 300（语义并非与 m/s 一致），
+			// 直接采信会把表盘量程顶到 900 km/h——时速环几乎不动（用户上报"时速不正常"）。
+			// 仅当不超过 官方/模型估算的 2 倍 时才采信；更高的真实极速交给"实测峰值"机制增长。
+			if (best <= seed_mps * 2.0f && best > seed_mps)
 				seed_mps = best;
 		}
 		seed_mps = std::max(seed_mps, 120.0f / 3.6f); // 下限 120 km/h
