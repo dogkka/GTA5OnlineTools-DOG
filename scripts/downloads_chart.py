@@ -17,7 +17,7 @@ OUT = "assets/downloads.svg"
 def fetch_releases():
     req = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}/releases?per_page=100",
-        headers={"User-Agent": "k9-downloads-chart", "Accept": "application/vnd.github+json"},
+        headers={"User-Agent": "dog-downloads-chart", "Accept": "application/vnd.github+json"},
     )
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     if token:
@@ -33,9 +33,7 @@ def snapshot():
     for rel in releases:
         if rel.get("draft"):
             continue
-        # 本仓库只发布小助手;K9 是独立产品线,不把它的下载量算进来
-        if rel["tag_name"].lower().startswith("k9"):
-            continue
+
         n = sum(int(a.get("download_count", 0)) for a in rel.get("assets", []))
         per[rel["tag_name"]] = n
         total += n
