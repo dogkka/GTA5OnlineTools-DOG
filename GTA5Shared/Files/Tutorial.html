@@ -394,11 +394,6 @@ footer{border-top:1px solid var(--line);padding:48px 24px 60px;background:var(--
 
 <div class="layout">
   <aside class="toc" id="toc">
-    <div class="side-box">
-      <div class="side-title">作 者 推 荐</div>
-      <a class="side-ad" href="https://dogbot.top/" target="_blank" rel="noopener"><b>可言AI</b><span>AI 接入微信 · 虚拟陪伴服务</span></a>
-      <a class="side-ad" href="https://1825428229.share.123pan.cn/123pan/ZpBWjv-4r8Jd?notoken=1&amp;pwd=BVUf" target="_blank" rel="noopener"><b>自研机场节点</b><span>专线高速 · 稳定可靠</span></a>
-    </div>
     <div class="toc-title">目 录</div>
   </aside>
   <main id="main">
@@ -864,41 +859,6 @@ footer{border-top:1px solid var(--line);padding:48px 24px 60px;background:var(--
   <div class="foot-bottom">© 2026 DOG · MIT License · doghubr@foxmail.com · 本页面离线可用，无任何外部资源</div>
 </footer>
 
-<div class="ad-side" id="adSide">
-  <button class="ad-side-tab" id="adSideTab" type="button" aria-label="作者推荐">
-    <svg class="si" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkle"/></svg>
-    <span>作者推荐</span>
-  </button>
-  <div class="ad-side-panel" id="adSidePanel">
-    <div class="side-title">作 者 推 荐</div>
-    <a class="side-ad" href="https://dogbot.top/" target="_blank" rel="noopener"><b>可言AI</b><span>AI 接入微信 · 虚拟陪伴服务</span></a>
-    <a class="side-ad" href="https://1825428229.share.123pan.cn/123pan/ZpBWjv-4r8Jd?notoken=1&amp;pwd=BVUf" target="_blank" rel="noopener"><b>自研机场节点</b><span>专线高速 · 稳定可靠</span></a>
-    <div class="ad-side-close" id="adSideClose">收起</div>
-  </div>
-</div>
-
-<div class="ad-overlay" id="adOverlay" role="dialog" aria-modal="true" aria-label="作者推荐">
-  <div class="ad-modal">
-    <span class="ad-kicker">作 者 的 话</span>
-    <h3>感谢使用 · 支持作者</h3>
-    <p class="ad-p">本项目完全免费开发与维护。为了让它能持续更新，作者也需要适当为自己的其他项目打一点广告，赚取一点微薄收入——感谢理解与支持！</p>
-    <div class="ad-links">
-      <a class="ad-card" href="https://dogbot.top/" target="_blank" rel="noopener">
-        <span class="adi"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg></span>
-        <span class="adtxt"><b>可言AI</b><span class="d">AI 接入微信 · 虚拟陪伴服务</span></span>
-        <span class="adgo">GO</span>
-      </a>
-      <a class="ad-card" href="https://1825428229.share.123pan.cn/123pan/ZpBWjv-4r8Jd?notoken=1&amp;pwd=BVUf" target="_blank" rel="noopener">
-        <span class="adi"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-zap"/></svg></span>
-        <span class="adtxt"><b>自研机场节点</b><span class="d">专线高速 · 稳定可靠</span></span>
-        <span class="adgo">GO</span>
-      </a>
-    </div>
-    <button id="adConfirm" disabled>请稍候…</button>
-    <p class="ad-tip">广告位由作者设置 · 点击卡片即可访问</p>
-  </div>
-</div>
-
 <button id="totop" title="回到顶部"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrowup"/></svg></button>
 
 <script>
@@ -1058,41 +1018,7 @@ footer{border-top:1px solid var(--line);padding:48px 24px 60px;background:var(--
   if (latest && VERSIONS.length)
     latest.innerHTML = row(VERSIONS[0]);
 
-  /* right-edge floating ad dock */
-  var adSide = document.getElementById('adSide');
-  if (adSide){
-    var adTab = document.getElementById('adSideTab');
-    var adClose = document.getElementById('adSideClose');
-    if (window.innerWidth >= 1700) adSide.classList.add('open');
-    adTab.addEventListener('click', function(){ adSide.classList.toggle('open'); });
-    if (adClose) adClose.addEventListener('click', function(){ adSide.classList.remove('open'); });
-  }
-
-  /* ad modal: shown once per day (countdown before it can be dismissed) */
-  var overlay = document.getElementById('adOverlay');
-  if (!overlay) return;
-  var now = new Date();
-  var dateKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-  var seen = false;
-  try { seen = localStorage.getItem('dogkka_ad_date') === dateKey; } catch (e) {}
-  if (seen){ overlay.remove(); return; }
-  try { localStorage.setItem('dogkka_ad_date', dateKey); } catch (e) {}
-  document.documentElement.style.overflow = 'hidden';
-  var btn = document.getElementById('adConfirm');
-  var left = 5;
-  function tick(){
-    if (left <= 0){ btn.disabled = false; btn.textContent = '确认并进入教程'; return; }
-    btn.textContent = '请稍候 ' + left + ' 秒…';
-    left--;
-    setTimeout(tick, 1000);
-  }
-  tick();
-  btn.addEventListener('click', function(){
-    overlay.classList.add('closing');
-    document.documentElement.style.overflow = '';
-    setTimeout(function(){ overlay.remove(); }, 280);
-  });
-})();
+  })();
 </script>
 </body>
 </html>
