@@ -1,6 +1,6 @@
 # YimMenuV2 · DOG Enhanced Menu (Source Branch)
 
-> 基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)（[GPL v2](LICENSE)）。开发分支不代表特定发行版。Development branch, not a verified release revision. [版本与源码 / Source map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md).
+[版本对照 / Release map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md)
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -11,7 +11,7 @@ This branch contains the source of the Enhanced menu (`NewBase.dll`) shipped wit
 - Baseline: `39a0f22`
 - Localization reference: [legeling/YimMenuV2-zh-cn](https://github.com/legeling/YimMenuV2-zh-cn)
 - Change list: [`CHANGES-VS-UPSTREAM.md`](CHANGES-VS-UPSTREAM.md)
-- Legacy (Mr-X-GTA/YimMenu) and commercial components are **not** in this branch.
+- Enhanced edition only.
 
 ## What is different from upstream
 

@@ -1,6 +1,6 @@
 # YimMenuV2 · DOG 增强版（源码分支）
 
-> 基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)（[GPL v2](LICENSE)）。开发分支不代表特定发行版。Development branch, not a verified release revision. [版本与源码 / Source map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md).
+[版本对照 / Release map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md)
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -10,7 +10,7 @@
 - 基线：`39a0f22`
 - 中文本地化参考：[legeling/YimMenuV2-zh-cn](https://github.com/legeling/YimMenuV2-zh-cn)
 - 改动清单：[`CHANGES-VS-UPSTREAM.md`](CHANGES-VS-UPSTREAM.md)
-- 传承版（Mr-X-GTA/YimMenu）与商业组件不在本分支
+- 本分支仅含增强版
 
 ## 相对上游的改动
 

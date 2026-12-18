@@ -1,6 +1,6 @@
 # YimMenuV2 · DOG 增强版（源码分支）
 
-> 基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)（[GPL v2](LICENSE)）。开发分支不代表特定发行版。Development branch, not a verified release revision. [版本与源码 / Source map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md).
+[版本对照 / Release map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md)
 
 本分支（`open-source`）是 [GTA5OnlineTools-DOG](https://github.com/dogkka/GTA5OnlineTools-DOG)
 内置中文菜单 DLL（`NewBase.dll`）的源码，用于持续开发与构建。
