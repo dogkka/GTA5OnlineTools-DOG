@@ -2,23 +2,30 @@
 
 [English](THIRD-PARTY.en.md) | 简体中文
 
-本仓库只发布**小助手（DOG 免费版）**，不包含任何商业产品线或闭源核心组件。
+本表区分源码声明与实际分发。待核实表示公开材料不足，既不是许可证明，也不是侵权认定。
 
-## 许可一览
+[版本对照 / Release map](SOURCE-CODE.md) · [技术来源与依赖版本 / Dependencies](UPSTREAM.md) · [许可文本 / Notices](LICENSES/README.md)
 
-| 组件 | 许可证 | 上游 / 来源 | 本仓库源码分支 |
-|---|---|---|---|
-| 小助手工具本体（DOG 免费版改造） | MIT | 上游 [sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)（作者 CrazyZhang666），本仓库二次开发 | **是，`tool-source`** |
-| 内置增强版菜单 `NewBase.dll` | GPL-2.0（YimMenuV2 衍生） | [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2) | **是，`open-source`** |
-| 传承版菜单 `YimMenu.dll` | GPL-2.0 | [Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu) | **是，`legacy-source`** |
-| FSL V6（`WINMM.dll`） | 作者发布，未见公开许可证 | [UnknownCheats 616977](https://www.unknowncheats.me/forum/grand-theft-auto-v/616977-fsl-local-gtao-saves.html) | 否（作者未公开源码） |
-| 传承版 Lua 包 `UltimateMenu_V3_1.73_Legacy.lua` | 社区脚本，随包分发 | Ultimate Menu 社区维护版 | 否（不进入源码分支） |
-| `Vendor/GameOverlay`、`Vendor/VirtualizingWrapPanel`、`Vendor/WinFormLib`、`MetroSkin` | 见各目录源码头部 | 各自上游 | 是（`tool-source`） |
+|组件 / Component|来源 / Origin|许可与范围 / Terms and scope|
+|---|---|---|
+|Helper|[sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools), CrazyZhang666|MIT 上游参考代码 / upstream reference only; tool-source ≠ DOG release source|
+|NewBase.dll|[YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)|GPL v2 · open-source 开发分支 / development|
+|YimMenu.dll|[Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu)|GPL v2 · legacy-source 开发分支 / development|
+|FSL V6 / WINMM.dll|[UnknownCheats 616977](https://www.unknowncheats.me/forum/grand-theft-auto-v/616977-fsl-local-gtao-saves.html)|再分发依据待核实 / redistribution terms pending|
+|UltimateMenu_V3_1.73_Legacy.lua|Ultimate Menu 社区版本 / community version|作者、原帖与授权待核实 / author, original source and permission pending|
+|GameOverlay.NET, VirtualizingWrapPanel, WinFormLib, MetroSkin|tool-source: Vendor, MetroSkin|逐项核对文件头及授权 / individual notices and terms pending review|
+|SharpDX / SlimDX|Vendor/GameOverlay: TransformationMatrix.cs, MathUtil.cs|保留文件内声明 / retain embedded notices|
 
-## 说明
+## 字体 / Fonts
 
-1. 三个源码分支分别对应三个分发组件：`tool-source`（小助手工具，MIT）、`open-source`（增强版菜单，GPL-2.0）、`legacy-source`（传承版菜单，GPL-2.0）。
-2. 二进制资源（菜单 DLL、FSL、缓存工具、Lua 包等）不进入源码分支，只随 Release 分发。
-3. 两个 GPL-2.0 菜单组件的对应源码已在上表分支公开；再分发本仓库 Release 时请遵守 GPL-2.0 的源码提供义务。
-4. FSL 为作者在 UnknownCheats 发布的成品，本仓库按原样随小助手分发，不声明其为开源软件。
-5. 如果你要再分发本仓库的 Release，请自行遵守上述各组件许可证。
+字体名取自源码资源的 name 表，不代表授权范围或实际随包分发。Names are read from font metadata, not proof of rights or shipment.
+
+|位置 / Location|字体 / Font|状态 / Status|
+|---|---|---|
+|open-source: MainFont.cpp|Quicksand Medium 3.006|内标 [SIL OFL 1.1](LICENSES/OFL-1.1.txt) / embedded notice; verify exact asset|
+|open-source: IconFont.cpp|Font Awesome 6 Free Solid 6.7.2|核对字体条款 / verify font-specific terms|
+|tool-source: GTA5Shared/Files/YimMenu/font.ttf|Alibaba PuHuiTi Heavy 1.10|嵌入和分发条款待核 / embedding and redistribution pending|
+|tool-source: MetroSkin/Fonts/iconfont.ttf|IconFont 1.0|图标出处待核 / glyph sources pending|
+|legacy-source: src/fonts/icons/icons.ttf|fontello 1.0|原始图标集待核 / underlying icon sets pending|
+
+未核实再分发依据的素材，请勿仅凭本表重新打包。Do not rely on this inventory alone as permission to redistribute assets.

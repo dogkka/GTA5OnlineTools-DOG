@@ -4,9 +4,7 @@
 
 基于原作者 **CrazyZhang** 的《GTA5 线上小助手》（MIT 许可）二次开发。
 
-> **本仓库 = 发布页 + 源码分支**：Releases 放成品，源码按组件分别开源（见下方「源码」章节）。
-
-> **二次开发改动**：[点这里看完整清单](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md) —— 相对上游 YimMenuV2 做了哪些汉化、优化和新增功能，逐条可核对。
+> 这是独立维护的社区版本，非 Rockstar Games、Take-Two Interactive 或上游项目的官方发行版。Releases 提供成品，源码范围见下文。
 
 - 完全离线运行，只保留向本仓库 GitHub 接口查询新版本
 - 内置简体中文 YimMenuV2 增强版菜单：大量增强功能、27 类脚本事件防护、中文化（2292 条翻译）
@@ -17,7 +15,7 @@
 
 ## 二次开发了什么
 
-原版小助手只是“壳 + 注入器”，菜单是上游英文原版。我们做的是**菜单本体**的二次开发：
+以下是 DOG 版的功能概览，包含上游能力和本项目的改动。
 
 - **全量中文化**：2292 条翻译，菜单、通知、提示、防护日志全覆盖，自带中文字体
 - **脚本事件防护**：27 类恶意脚本事件拦截（崩溃攻击、声音轰炸、强制传送、室内踢出等），带中文通知与防护日志
@@ -29,7 +27,7 @@
 - **任务 / 回收**：抢劫与每日活动相关工具
 - **游戏适配**：`socialclub.dll` 2.4.0.296 起签名变化导致的 `Failed to find some patterns for Social Club` 已修（通配签名 + 可选扫描）
 
-**以上每一条都能核对**：完整清单和对应提交见 [CHANGES-VS-UPSTREAM.md](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md)（`open-source` 分支），上游原版是 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)。
+详见[增强版改动记录](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md)和[技术来源](UPSTREAM.md)。
 
 ## 下载
 到 **[Releases](https://github.com/dogkka/GTA5OnlineTools-DOG/releases/latest)** 页下载最新版 exe。
@@ -40,18 +38,7 @@ Releases 里同时保留上一版：最新版万一有问题，可以先退回�
 
 ## 源码
 
-本仓库发布免费版。增强版菜单源码在 `open-source`；传承版按发布包决定分发方式，源码/提供方式见 `THIRD-PARTY.md`。
-
-| 分支 | 内容 | 许可证 | 说明 |
-|---|---|---|---|
-| [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) | **增强版菜单源码**（`NewBase.dll`） | GPL-2.0 | 基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)；中文化（2292 条）、防护/功能增强，改动清单见分支内 `CHANGES-VS-UPSTREAM.md` |
-| [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) | **纯净上游工具本体** | MIT | 来自 [sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)，**不含 DOG 改造**、不含任何菜单 DLL；适合开发者做干净起点 |
-
-说明：
-
-- **DOG 二次开发版工具**仅随 Release 分发。
-- 本仓库只跟随**小助手自身的版本适配**与**上游作者的更新**，不包含其它产品线组件。
-- 第三方组件与许可证明细见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+[工具参考源码](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source)不是 DOG 发布版完整源码。[增强版](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source)和[传承版](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/legacy-source)为菜单开发分支。查找特定版本请先看[版本与源码对照](SOURCE-CODE.md)。
 
 ## 三步使用
 
@@ -97,15 +84,4 @@ Releases 里同时保留上一版：最新版万一有问题，可以先退回�
 
 ## 许可
 
-- 小助手工具本体：**MIT License**。纯净上游源码（不含 DOG 改造）已放在
-  [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) 分支；
-  DOG 二次开发版：仅随 Release 分发。
-- 内置的增强版菜单（`NewBase.dll`）：**GPL-2.0**，源码已开源，见
-  [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) 分支
-  （基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)，汉化/优化/新增功能见该分支 `CHANGES-VS-UPSTREAM.md`）。
-- 传承版 YimMenu DLL：基于 [Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu)（GPL-2.0）；是否随包分发以 Release 实际内容为准，若分发则按 GPL-2.0 提供对应源码或书面 offer。
-- 内置 FSL V6 hotfix 1：来自 UnknownCheats 帖子 616977（作者发布，未见公开源码）。
-
-完整的第三方组件、许可证与源码状态见 **[THIRD-PARTY.md](THIRD-PARTY.md)**；GPL-2.0 全文见 [`LICENSES/GPL-2.0.txt`](LICENSES/GPL-2.0.txt)。
-
-> 每个 Release 的第三方组件、许可证和源码状态以 `THIRD-PARTY.md` 为准。
+[MIT](LICENSE) 不覆盖整个安装包。两套菜单采用 [GPL v2](LICENSES/GPL-2.0.txt)，字体、脚本和其他组件各有许可。见[版权范围](COPYRIGHT.md)、[第三方清单](THIRD-PARTY.md)和[贡献者](ACKNOWLEDGEMENTS.md)。

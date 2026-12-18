@@ -4,8 +4,7 @@
 
 A free, non-commercial community build based on **CrazyZhang's GTA5OnlineTools** (MIT).
 
-> **This repository = release page + source branches.**  
-> Download the ready-to-run exe from Releases. Source code is split by component below.
+> Independent community edition, not an official release of Rockstar Games, Take-Two Interactive or the upstream projects. Releases contain binaries; source coverage varies by component.
 
 ## What it is
 
@@ -25,7 +24,7 @@ The upstream helper is a shell + injector with an English menu. Our work is main
 - Vehicle, player/world, casino, heist/recovery and stability improvements.
 - Compatibility fixes for newer `socialclub.dll` signature changes (wildcard signatures + optional scans).
 
-See [`CHANGES-VS-UPSTREAM.md`](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md) on the `open-source` branch for the full, commit-checkable list.
+See [`CHANGES-VS-UPSTREAM.md`](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md) on the `open-source` branch for the project change notes and [upstream credits](UPSTREAM.md).
 
 ## Download
 
@@ -37,16 +36,7 @@ Previous releases are kept in Releases, so you can roll back if a new build caus
 
 ## Source
 
-| Branch | Content | License |
-|---|---|---|
-| [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) | Enhanced menu source (`NewBase.dll`) | GPL-2.0 |
-| [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) | Clean upstream helper source (no DOG changes, no bundled menu DLL) | MIT |
-
-Notes:
-
-- The DOG-modified helper source is not published separately; it is distributed as a release binary. The upstream MIT source is available in `tool-source`.
-- The Enhanced menu is based on [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2) (GPL-2.0). The corresponding source and change list are in `open-source` / `CHANGES-VS-UPSTREAM.md`.
-- Legacy menu components, FSL, fonts and community Lua scripts have separate upstream licenses. See [THIRD-PARTY.en.md](THIRD-PARTY.en.md) and [THIRD-PARTY.md](THIRD-PARTY.md) for the exact distribution and source status of each release.
+[Helper reference](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) is not the full source of the DOG binary. [Enhanced](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) and [Legacy](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/legacy-source) are development branches. See [release mapping](SOURCE-CODE.md) before selecting a revision.
 
 ## Quick start
 
@@ -98,7 +88,4 @@ Only the GitHub API of this repository is contacted. The update prompt shows the
 
 ## License
 
-- Helper tool: **MIT**. Clean upstream source is in [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source); DOG-modified helper source is distributed as a release binary.
-- Enhanced menu `NewBase.dll`: **GPL-2.0**. Source is in [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source), based on [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2).
-- Legacy menu, FSL, fonts and community Lua scripts: see [THIRD-PARTY.en.md](THIRD-PARTY.en.md) and [THIRD-PARTY.md](THIRD-PARTY.md). If a GPL component is shipped in a release, the corresponding source or a written offer is provided for that release.
-- GPL-2.0 full text: [`LICENSES/GPL-2.0.txt`](LICENSES/GPL-2.0.txt).
+[MIT](LICENSE) does not cover the whole package. Both menus use [GPL v2](LICENSES/GPL-2.0.txt). Fonts, scripts and other components have separate terms. See [scope](COPYRIGHT.md), [third-party inventory](THIRD-PARTY.en.md) and [credits](ACKNOWLEDGEMENTS.md).
