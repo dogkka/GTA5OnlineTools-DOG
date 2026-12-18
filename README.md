@@ -1,4 +1,7 @@
 # YimMenu
+
+> 基于 [Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu)（[GPL v2](LICENSE)）。开发分支不代表特定发行版。Development branch, not a verified release revision. [版本与源码 / Source map](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md).
+
 A mod menu for Grand Theft Auto V Legacy
 
 ## How to use
@@ -10,6 +13,6 @@ A mod menu for Grand Theft Auto V Legacy
 
 ---
 
-# Message to Rockstar Security Team:
+## Upstream note
 
-## You haven't seen the last of us
+The original authors’ message is preserved in the [upstream README snapshot](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/d5386ac1cf4b31c17d78323dbcbeedcdf7d5dec8/README.md). It is not a statement by this fork.
