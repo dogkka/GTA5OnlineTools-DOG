@@ -6,8 +6,6 @@
 
 > **本仓库 = 发布页 + 源码分支**：Releases 放成品，源码按组件分别开源（见下方「源码」章节）。
 
-> **想开 BattlEye 畅玩线上？** 用我们的另一款产品：[开BE玩线上](https://k9.dogbot.top/) · 一份会员通用，不按版本分开收费。
-
 > **二次开发改动**：[点这里看完整清单](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/open-source/CHANGES-VS-UPSTREAM.md) —— 相对上游 YimMenuV2 做了哪些汉化、优化和新增功能，逐条可核对。
 
 - 完全离线运行，只保留向本仓库 GitHub 接口查询新版本
