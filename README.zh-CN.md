@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-基于原作者 **CrazyZhang** 的《GTA5 线上小助手》（MIT 许可）二次开发，作者：**DOG**。
+基于原作者 **CrazyZhang** 的《GTA5 线上小助手》（MIT 许可）二次开发。
 
 > **本仓库 = 发布页 + 源码分支**：Releases 放成品，源码按组件分别开源（见下方「源码」章节）。
 
@@ -49,7 +49,7 @@ Releases 里同时保留上一版：最新版万一有问题，可以先退回�
 
 说明：
 
-- **DOG 二次开发版工具**为确保页面干净，（二维码、离线化、FSL 安装、环境自检等）已剔除源代码，只随 Release 发包。
+- **DOG 二次开发版工具**仅随 Release 分发。
 - 本仓库只跟随**小助手自身的版本适配**与**上游作者的更新**，不包含其它产品线组件。
 - 第三方组件与许可证明细见 [THIRD-PARTY.md](THIRD-PARTY.md)。
 
@@ -64,40 +64,7 @@ Releases 里同时保留上一版：最新版万一有问题，可以先退回�
 
 启动 1.5 秒后自动检查一次新版本；也可以在 **选项 → 检查更新** 或 **关于 → 检查更新** 手动检查。
 
-检测只访问本仓库的 GitHub 接口，不碰任何第三方服务器。发现新版本只提示版本号和下载入口，不展示更新日志；更新日志由作者手动发群。
-
-## 交流反馈
-
-使用问题、反馈建议、更新通知都在群里；**主群、备用 1 群、备用 2 群均已满员，请直接加「备用 3 群」**：
-
-<table>
-  <tr>
-    <th align="center">主群（已满）</th>
-    <th align="center">备用 1 群（已满）</th>
-    <th align="center">备用 2 群（已满）</th>
-    <th align="center">备用 3 群（新群 · 推荐加入）</th>
-  </tr>
-  <tr>
-    <td align="center"><b>472770575</b><br /><img src="qq-group.jpg" alt="主群二维码" width="200" /></td>
-    <td align="center"><b>1121769473</b><br /><img src="qq-group-backup.jpg" alt="备用 1 群二维码" width="200" /></td>
-    <td align="center"><b>1129626000</b><br /><img src="qq-group-2.jpg" alt="备用 2 群二维码" width="200" /></td>
-    <td align="center"><b>1128353048</b><br /><img src="qq-group-3.png" alt="备用 3 群二维码" width="200" /></td>
-  </tr>
-</table>
-
-（群进满速度很快；也可以直接用群号搜索加群，已满的群无需尝试。）
-
-**防诈骗提醒**：本项目完全免费、公益性质。如果你遇到收费，那就是被骗了，请务必联系卖软件给你的那个人退款；二改官方发布渠道只有本仓库的 Releases 页面。
-
-## 支持维护
-
-软件**完全免费**，不赞助也能用全部功能；群内下载和更新都不收费。
-
-如果它帮到了你，欢迎通过爱发电支持服务器与后续维护：
-
-[![爱发电](https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-%E6%94%AF%E6%8C%81%E7%BB%B4%E6%8A%A4-946ce6?style=flat-square)](https://afdian.com/a/k9game)
-
-**爱发电主页：<https://afdian.com/a/k9game>**
+检测只访问本仓库的 GitHub 接口，不碰任何第三方服务器。发现新版本只提示版本号和下载入口，不展示更新日志。
 
 ## 数据
 
@@ -132,7 +99,7 @@ Releases 里同时保留上一版：最新版万一有问题，可以先退回�
 
 - 小助手工具本体：**MIT License**。纯净上游源码（不含 DOG 改造）已放在
   [`tool-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/tool-source) 分支；
-  DOG 二次开发版：为确保页面干净，（二维码、离线化、FSL 安装、环境自检等）已剔除源代码，只随 Release 发包。
+  DOG 二次开发版：仅随 Release 分发。
 - 内置的增强版菜单（`NewBase.dll`）：**GPL-2.0**，源码已开源，见
   [`open-source`](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/open-source) 分支
   （基于 [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2)，汉化/优化/新增功能见该分支 `CHANGES-VS-UPSTREAM.md`）。

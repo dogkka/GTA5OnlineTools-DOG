@@ -2,8 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-A free, non-commercial community build based on **CrazyZhang's GTA5OnlineTools** (MIT),
-maintained by **DOG**.
+A free, non-commercial community build based on **CrazyZhang's GTA5OnlineTools** (MIT).
 
 > **This repository = release page + source branches.**  
 > Download the ready-to-run exe from Releases. Source code is split by component below.
@@ -65,27 +64,7 @@ Notes:
 
 The helper checks for a new version 1.5 seconds after startup. You can also check manually from **Options → Check for updates** or **About → Check for updates**.
 
-Only the GitHub API of this repository is contacted. The update prompt shows the version and download entry only; it does **not** display a changelog. Manual release notes are published separately in the community group.
-
-## Community
-
-Use the QQ group for questions, feedback and release announcements.
-
-Main group `472770575` and backup groups 1 and 2 are full. Please join **backup group 3: `1128353048`**.
-
-You can also search the group number directly in mobile QQ: `+` → Add friend/group → search.
-
-**Anti-resale notice:** this project is completely free. If someone charges you for it, you have been scammed — ask the seller for a refund. The only official release channel is the Releases page of this repository.
-
-## Support maintenance
-
-The software is **completely free**. Donations are optional and do not unlock any feature; downloads and updates in the group are free.
-
-If it helped you, you can support server and maintenance costs via Afdian:
-
-[![Afdian](https://img.shields.io/badge/Afdian-support%20maintenance-946ce6?style=flat-square)](https://afdian.com/a/k9game)
-
-**Afdian: <https://afdian.com/a/k9game>**
+Only the GitHub API of this repository is contacted. The update prompt shows the version and download entry only; it does **not** display a changelog.
 
 ## Stats
 
