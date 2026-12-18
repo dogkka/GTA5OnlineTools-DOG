@@ -1,6 +1,8 @@
 # 版本更新记录
 
-各版本的更新内容，与 Releases 页同步。
+> 历史发行版说明，不是当前参考分支的源码、构建或授权清单。见[分支说明](README.zh-CN.md)及[版本对照](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md)。
+
+以下为历史记录。
 
 ## v2.1.42（2026-10-13）
 

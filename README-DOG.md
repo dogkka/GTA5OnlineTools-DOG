@@ -1,12 +1,14 @@
 # 二次开发说明
 
-本仓库是 [sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)
+> 历史发行版说明，不是当前参考分支的源码、构建或授权清单。见[分支说明](README.zh-CN.md)及[版本对照](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md)。
+
+历史 DOG 发行版是 [sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)
 （原作者 [CrazyZhang666](https://github.com/CrazyZhang666/GTA5OnlineTools)，MIT 许可）的二次开发版，作者：**DOG**。
 
 ## 主要改动
 
 - 完全离线化：移除原项目全部第三方域名请求，只保留本仓库 GitHub 接口的更新检测
-- 内置简体中文 YimMenuV2 增强版菜单（`GTA5Shared/Files/YimMenu/NewBase.dll`，自编译；源码见 `yimmenu-v2` 分支）
+- 内置简体中文 YimMenuV2 增强版菜单（`GTA5Shared/Files/YimMenu/NewBase.dll`，自编译；源码见 `open-source` 分支）
 - 内置传承版菜单：社区维护版 YimMenu（[Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu)，GPL-2.0，适配传承版 1.73 b3889；`GTA5Shared/Files/YimMenu/YimMenu.dll`）
 - 传承版玩法脚本汉化：`UltimateMenu_V3_1.73_Legacy.lua` 为汉化版（词法级安全替换，映射脚本与清单见 `_lua_research` 工作区），旧英文版按哈希自动升级
 - 内置传承版注入动画：`GTA5Shared/Files/Lua/DOG_InjectFx.lua`（随「安装脚本包」部署到 `%appdata%\YimMenu\scripts`，注入后自动播放「注入成功 · DOG」动画；增强版同款动画内置于菜单 DLL）
@@ -34,7 +36,7 @@ dotnet publish GTA5OnlineTools\GTA5OnlineTools.csproj -c Release -r win-x64 `
   -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
 ```
 
-内置菜单 DLL（NewBase.dll）的构建说明见 `yimmenu-v2` 分支的 `README-DOG-FORK.md`。
+内置菜单 DLL（NewBase.dll）的构建说明见 `open-source` 分支的 `README-DOG-FORK.md`。
 
 ## 注意
 

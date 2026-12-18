@@ -1,26 +1,7 @@
-# Clean Upstream Helper Source (MIT)
+# GTA5 Online Helper · Reference source
 
-This branch is the original helper source from
-[sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools)
-(original author CrazyZhang666 / sch-lda, MIT).
+English | [简体中文](README.zh-CN.md)
 
-- No DOG contact details, QR codes or donation entries.
-- No DOG offline/FSL/self-check/injection-animation changes.
-- No bundled menu DLLs (`YimMenu.dll` / `NewBase.dll`).
+Based on [sch-lda/GTA5OnlineTools](https://github.com/sch-lda/GTA5OnlineTools), originally by CrazyZhang666. This reference tree is not the full DOG release source and excludes both menu DLLs. Historical DOG notes are not a file inventory.
 
-## Purpose
-
-- A clean starting point for developers who want to maintain the free helper shell.
-- For the menu, use [YimMenu/YimMenuV2](https://github.com/YimMenu/YimMenuV2) (GPL-2.0)
-  or [Mr-X-GTA/YimMenu](https://github.com/Mr-X-GTA/YimMenu) (GPL-2.0) and follow their licenses.
-
-## Build
-
-Windows + Visual Studio 2022 + .NET 6 SDK (WPF).
-
-```powershell
-dotnet restore GTA5OnlineTools.sln
-dotnet build GTA5OnlineTools.sln -c Release
-```
-
-License: MIT. See `LICENSE.txt`.
+The [MIT notice](LICENSE.txt) retains upstream placeholders and does not license every asset. See [release mapping](https://github.com/dogkka/GTA5OnlineTools-DOG/blob/main/SOURCE-CODE.md).
