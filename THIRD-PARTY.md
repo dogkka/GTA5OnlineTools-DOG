@@ -2,8 +2,6 @@
 
 [English](THIRD-PARTY.en.md) | 简体中文
 
-本表区分源码声明与实际分发。待核实表示公开材料不足，既不是许可证明，也不是侵权认定。
-
 [版本对照 / Release map](SOURCE-CODE.md) · [技术来源与依赖版本 / Dependencies](UPSTREAM.md) · [许可文本 / Notices](LICENSES/README.md)
 
 |组件 / Component|来源 / Origin|许可与范围 / Terms and scope|
@@ -18,8 +16,6 @@
 
 ## 字体 / Fonts
 
-字体名取自源码资源的 name 表，不代表授权范围或实际随包分发。Names are read from font metadata, not proof of rights or shipment.
-
 |位置 / Location|字体 / Font|状态 / Status|
 |---|---|---|
 |open-source: MainFont.cpp|Quicksand Medium 3.006|内标 [SIL OFL 1.1](LICENSES/OFL-1.1.txt) / embedded notice; verify exact asset|
@@ -27,5 +23,3 @@
 |tool-source: GTA5Shared/Files/YimMenu/font.ttf|Alibaba PuHuiTi Heavy 1.10|嵌入和分发条款待核 / embedding and redistribution pending|
 |tool-source: MetroSkin/Fonts/iconfont.ttf|IconFont 1.0|图标出处待核 / glyph sources pending|
 |legacy-source: src/fonts/icons/icons.ttf|fontello 1.0|原始图标集待核 / underlying icon sets pending|
-
-未核实再分发依据的素材，请勿仅凭本表重新打包。Do not rely on this inventory alone as permission to redistribute assets.

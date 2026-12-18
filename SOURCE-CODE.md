@@ -14,12 +14,4 @@
 |---|---|---|
 |[v2.1.43](https://github.com/dogkka/GTA5OnlineTools-DOG/releases/tag/v2.1.43)|[发布页文件](https://github.com/dogkka/GTA5OnlineTools-DOG/tree/932212df0fd7654fbb9f6caebd1e63f0e6102457)，不含菜单源码|待核对实际 DLL、SHA-256 和构建提交 / unverified|
 
-GitHub 自动归档只包含标签所在的树。不能用 2.1.44 分支头代替 2.1.43 的构建证据。更早版本未逐版核验。本表不是书面源码要约。
-
-GitHub tag archives do not include other branches. Earlier releases have not been individually matched. This page is not a written source offer.
-
-## 维护者发布检查
-
-1. 逐包列出组件、版本、文件摘要、修改文件和日期、授权依据及随附声明。
-2. 对分发的 GPL 二进制，记录对应源代码固定链接、补丁、依赖版本及构建与安装脚本；从干净环境验证下载和构建。查阅 [GPL v2 第 2、3 条](LICENSES/GPL-2.0.txt)。
-3. 在下载页同步列出对应源码入口。未核实的条目保持待核对，不用上游主页、最新分支或致谢代替。
+标签归档不含其他分支。旧版未逐版核验。Tag archives exclude other branches. Earlier releases remain unverified.
